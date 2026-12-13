@@ -9,8 +9,8 @@
 </p>
 
 <p align="center">
-  <img alt="Version" src="https://img.shields.io/badge/version-0.4.0-ff1b8d">
-  <img alt="Game" src="https://img.shields.io/badge/Project%20Zomboid-42.22.2-3a3a3a">
+  <img alt="Version" src="https://img.shields.io/badge/version-0.4.1-ff1b8d">
+  <img alt="Game" src="https://img.shields.io/badge/Project%20Zomboid-42.22.2%20%7C%2042.23-3a3a3a">
   <img alt="Requires" src="https://img.shields.io/badge/requires-ZombieBuddy%202.3.4%2B-6a5acd">
   <img alt="License" src="https://img.shields.io/badge/license-GPL--3.0-2fb4ff">
   <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3850957615"><img alt="Steam Workshop" src="https://img.shields.io/badge/Steam%20Workshop-3850957615-1b2838"></a>
@@ -91,7 +91,7 @@ instead of failing silently.
 - Fast-forwarding time can make the sun's shadows move in small jumps.
 - Large hordes and many lights cost more frames. **Balanced**, fewer shadow-casting lights or shadows only for the
   nearest 40 or 80 characters help.
-- Tested on Project Zomboid **42.22.2** with ZombieBuddy **2.3.4**.
+- Tested on Project Zomboid **42.22.2** and **42.23** with ZombieBuddy **2.3.4**.
 
 ## Verify it yourself
 
@@ -99,13 +99,13 @@ The jar in `Contents/` can be rebuilt from `source/` and comes out **byte-for-by
 
 | File | SHA-256 | Built by |
 |---|---|---|
-| `Contents/mods/SMB_SHADOW/42/media/java/SMB_SHADOW.jar` | `1CF414F98AF6875EE9C666F4A3B191CA00122EA768A89956A5B4C7882B4067E2` | `source/Tools/Build-SMBShadow.ps1` |
+| `Contents/mods/SMB_SHADOW/42/media/java/SMB_SHADOW.jar` | `71C805A972AC8F65C2B74D8FCCF4F3650AE0760D73ADD22F223B4D4D9E0BFC34` | `source/Tools/Build-SMBShadow.ps1` |
 
 **What you need**
 
 - Windows with PowerShell 7
 - [Microsoft Build of OpenJDK](https://learn.microsoft.com/java/openjdk/download) 25.0.4
-- `projectzomboid.jar` from Project Zomboid **42.22.2** (in the game folder), SHA-256
+- `projectzomboid.jar` from Project Zomboid **42.22.2** (in the game folder; the jar is compiled against it and also runs on 42.23), SHA-256
   `3C4A7C5F149D784758C6FB5F8FA85F3A21D572E38BC081400E89035F8120D287`
 - `ZombieBuddy.jar` **2.3.4** (`mods/ZombieBuddy/libs/ZombieBuddy.jar` in the ZombieBuddy Workshop item), SHA-256
   `EB79B9876332010733A8E0D7CE4FE0377846059A9E28859029E2A0FB449F6CF2`

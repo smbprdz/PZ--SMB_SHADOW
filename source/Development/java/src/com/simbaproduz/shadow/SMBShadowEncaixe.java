@@ -8,6 +8,7 @@ import java.lang.reflect.Modifier;
 import zombie.characters.IsoPlayer;
 import zombie.core.textures.Texture;
 import zombie.iso.IsoCamera;
+import zombie.iso.IsoChunk;
 import zombie.iso.IsoGridSquare;
 import zombie.iso.PlayerCamera;
 
@@ -24,6 +25,7 @@ public final class SMBShadowEncaixe {
     static final String[] HERDAM_A_SOMBRA = {"zombie.characters.IsoLivingCharacter", "zombie.characters.IsoPlayer",
         "zombie.characters.IsoZombie", "zombie.characters.IsoSurvivor"};
     static final int QUADROS_PARA_CONFERIR = 600;
+    static final long TOQUE_NIVEL = 8192L;
     static final int AGUA = 0;
     static final int CORPOS = 1;
     static final int JOGADOR = 2;
@@ -272,16 +274,20 @@ public final class SMBShadowEncaixe {
         if (quadro - quadroInicial < QUADROS_PARA_CONFERIR) {
             return conferencia;
         }
-        pendente = false;
         StringBuilder falta = new StringBuilder();
         for (int i : EXIGIDOS) {
             if (CONTAS[i] == 0L) {
                 falta.append(NOMES[i]).append(',');
             }
         }
-        if (CONTAS[NIVEL] + CONTAS[NIVEIS] == 0L) {
-            falta.append("nivel,");
+        if (falta.length() == 0 && CONTAS[NIVEL] + CONTAS[NIVEIS] == 0L) {
+            String nivel = tocarNivel(quadro);
+            if (nivel == null) {
+                return conferencia;
+            }
+            falta.append(nivel);
         }
+        pendente = false;
         if (falta.length() == 0) {
             conferencia = "ok";
             System.out.println("[SMB SHADOW] ZombieBuddy: os @Patch agiram em " + (quadro - quadroInicial) + " quadros; " + contas());
@@ -291,6 +297,21 @@ public final class SMBShadowEncaixe {
             SMBShadowEstado.falhar("encaixe", new IllegalStateException("sem_efeito " + falta));
         }
         return conferencia;
+    }
+
+    private static String tocarNivel(int quadro) {
+        IsoPlayer jogador = IsoPlayer.getInstance();
+        IsoGridSquare q = jogador == null ? null : jogador.getCurrentSquare();
+        IsoChunk chunk = q == null ? null : q.getChunk();
+        if (chunk == null) {
+            return null;
+        }
+        long antes = CONTAS[NIVEL] + CONTAS[NIVEIS];
+        chunk.invalidateRenderChunkLevel(q.getZ(), TOQUE_NIVEL);
+        boolean agiu = CONTAS[NIVEL] + CONTAS[NIVEIS] > antes;
+        System.out.println("[SMB SHADOW] ZombieBuddy: o jogo nao invalidou nivel em " + (quadro - quadroInicial)
+                + " quadros; chamada de conferencia " + (agiu ? "contada" : "sem efeito"));
+        return agiu ? "" : "nivel,";
     }
 
     static String conferencia() {
