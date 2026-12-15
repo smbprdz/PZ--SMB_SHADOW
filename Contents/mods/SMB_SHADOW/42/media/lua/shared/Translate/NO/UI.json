@@ -201,8 +201,15 @@
   "UI_SMB_SHADOW_Foto_TabelaCompartilhar": "Del .cube-filen separat fra profilen.",
   "UI_SMB_SHADOW_Parou_Placa": "Skyggene fra SMB SHADOW har stoppet i denne økten: skjermkortet avviste et av tegnetrinnene. Spillet går som normalt, bare uten skyggene fra moden.",
   "UI_SMB_SHADOW_Parou_Interno": "Skyggene fra SMB SHADOW har stoppet i denne økten på grunn av en intern feil i moden. Spillet går som normalt, bare uten skyggene fra moden.",
-  "UI_SMB_SHADOW_Parou_Passos": "Lukk spillet og åpne det på nytt for å prøve igjen. Hvis det skjer igjen, oppdater driveren til skjermkortet og send filen console.txt på siden til moden.",
+  "UI_SMB_SHADOW_Parou_Passos": "Lukk spillet og åpne det på nytt for å prøve igjen. Hvis det skjer igjen, oppdater driveren til skjermkortet, åpne en ticket på simbaproduz.com/ticket og send filen console.txt.",
   "UI_SMB_SHADOW_Parou_Codigo": "Kode til brukerstøtte: %1",
   "UI_SMB_SHADOW_Parou_Encaixe": "Skyggene fra SMB SHADOW har stoppet i denne økten: en del av spillet som moden endrer via ZombieBuddy, svarte ikke, vanligvis etter en oppdatering av spillet eller ZombieBuddy. Spillet går som normalt, bare uten skyggene fra moden.",
-  "UI_SMB_SHADOW_Parou_Encaixe_Passos": "Se etter en oppdatering på siden til moden. Hvis du allerede har den nyeste versjonen, send filen console.txt på siden til moden."
+  "UI_SMB_SHADOW_Parou_Encaixe_Passos": "Se etter en oppdatering på siden til moden. Hvis du allerede har den nyeste versjonen, åpne en ticket på simbaproduz.com/ticket og send filen console.txt.",
+  "UI_SMB_SHADOW_Parou_Placa_Passos": "Oppdater driveren til skjermkortet og åpne spillet på nytt. Hvis det fortsetter, åpne en ticket på simbaproduz.com/ticket og send filen console.txt.",
+  "UI_SMB_SHADOW_Parou_OpenGL": "Skyggene fra SMB SHADOW kan ikke kjøre på denne datamaskinen: spillet bruker en OpenGL-versjon under 3.3, og moden trenger den. På Mac kjører Project Zomboid alltid på den versjonen, så SMB SHADOW fungerer ikke på Mac. Spillet går som normalt, bare uten skyggene fra moden.",
+  "UI_SMB_SHADOW_Parou_OpenGL_Passos": "Hvis du ikke bruker Mac, åpne en ticket på simbaproduz.com/ticket og send filen console.txt.",
+  "UI_SMB_SHADOW_Parou_Recusa": "Skyggene fra SMB SHADOW har stoppet i denne økten: spillet lot ikke moden tegne i mer enn 10 sekunder i strekk. Spillet går som normalt, bare uten skyggene fra moden.",
+  "UI_SMB_SHADOW_Parou_Recusa_Passos": "Dette kan komme fra en annen mod som endrer bildet eller kameraet. Test uten den og åpne spillet på nytt. Hvis det fortsetter, åpne en ticket på simbaproduz.com/ticket og send filen console.txt.",
+  "UI_SMB_SHADOW_Sem_Modulo": "Skyggene fra SMB SHADOW ble ikke slått på: Java-delen av moden ble ikke lastet. SHADOW trenger ZombieBuddy installert og aktivt, med filen SMB_SHADOW.jar godkjent i den.",
+  "UI_SMB_SHADOW_Sem_Modulo_Passos": "Sjekk ZombieBuddy i modlisten, godkjenn SMB_SHADOW.jar når den spør, og åpne spillet på nytt."
 }

@@ -201,8 +201,15 @@
   "UI_SMB_SHADOW_Foto_TabelaCompartilhar": ".cubeファイルはプロファイルとは別に共有してください。",
   "UI_SMB_SHADOW_Parou_Placa": "このセッションでは SMB SHADOW の影が停止しました。グラフィックカードが描画の手順の一つを拒否しました。ゲームはそのまま普通に動きますが、MODの影は表示されません。",
   "UI_SMB_SHADOW_Parou_Interno": "このセッションでは SMB SHADOW の影が MOD 内部のエラーで停止しました。ゲームはそのまま普通に動きますが、MODの影は表示されません。",
-  "UI_SMB_SHADOW_Parou_Passos": "もう一度試すには、ゲームを閉じて起動し直してください。再び起きた場合は、グラフィックドライバーを更新し、MODのページで console.txt ファイルを送ってください。",
+  "UI_SMB_SHADOW_Parou_Passos": "もう一度試すには、ゲームを閉じて起動し直してください。再び起きた場合は、グラフィックカードのドライバーを更新し、simbaproduz.com/ticket でチケットを作成して console.txt ファイルを送ってください。",
   "UI_SMB_SHADOW_Parou_Codigo": "サポート用コード: %1",
   "UI_SMB_SHADOW_Parou_Encaixe": "このセッションでは SMB SHADOW の影が停止しました。MODが ZombieBuddy を通じて変更するゲームの一部が応答しませんでした。多くはゲームまたは ZombieBuddy の更新後に起こります。ゲームはそのまま普通に動きますが、MODの影は表示されません。",
-  "UI_SMB_SHADOW_Parou_Encaixe_Passos": "MODのページで更新がないか確認してください。すでに最新版の場合は、MODのページで console.txt ファイルを送ってください。"
+  "UI_SMB_SHADOW_Parou_Encaixe_Passos": "MODのページで更新があるか確認してください。すでに最新版の場合は、simbaproduz.com/ticket でチケットを作成して console.txt ファイルを送ってください。",
+  "UI_SMB_SHADOW_Parou_Placa_Passos": "グラフィックカードのドライバーを更新して、ゲームを起動し直してください。それでも続く場合は、simbaproduz.com/ticket でチケットを作成して console.txt ファイルを送ってください。",
+  "UI_SMB_SHADOW_Parou_OpenGL": "このコンピューターでは SMB SHADOW の影を動かせません。ゲームが OpenGL 3.3 未満のバージョンを使っており、MODには 3.3 以上が必要です。Mac では Project Zomboid は常にそのバージョンで動くため、SMB SHADOW は Mac では動作しません。ゲームはそのまま普通に動きますが、MODの影は表示されません。",
+  "UI_SMB_SHADOW_Parou_OpenGL_Passos": "Mac をお使いでない場合は、simbaproduz.com/ticket でチケットを作成して console.txt ファイルを送ってください。",
+  "UI_SMB_SHADOW_Parou_Recusa": "このセッションでは SMB SHADOW の影が止まりました。ゲームが10秒以上続けて MOD に描画させませんでした。ゲームは通常どおり動きますが、MOD の影はありません。",
+  "UI_SMB_SHADOW_Parou_Recusa_Passos": "画面やカメラを変える別の MOD が原因の可能性があります。それを外して試し、ゲームを起動し直してください。それでも続く場合は、simbaproduz.com/ticket でチケットを作成して console.txt ファイルを送ってください。",
+  "UI_SMB_SHADOW_Sem_Modulo": "SMB SHADOW の影がオンになりませんでした。MOD の Java 部分が読み込まれませんでした。SHADOW には、インストールされて有効になった ZombieBuddy と、そこで承認された SMB_SHADOW.jar ファイルが必要です。",
+  "UI_SMB_SHADOW_Sem_Modulo_Passos": "MOD リストで ZombieBuddy を確認し、確認が出たら SMB_SHADOW.jar を承認して、ゲームを起動し直してください。"
 }

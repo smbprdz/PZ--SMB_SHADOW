@@ -16,6 +16,8 @@ public final class SaidaCeu {
     public double solSombraSul;
     public double solSombraComprimento;
     public double solForca;
+    public double solLuzElevSemCorte;
+    public double solEncoberto;
 
     public double luaElevVerdadeira;
     public double luaAzimVerdadeiro;
@@ -25,6 +27,7 @@ public final class SaidaCeu {
     public double luaSombraSul;
     public double luaSombraComprimento;
     public double luaForca;
+    public double luaLuzElevSemCorte;
     public double luaBrilho;
     public double luaTomada;
     public int luaFase8;

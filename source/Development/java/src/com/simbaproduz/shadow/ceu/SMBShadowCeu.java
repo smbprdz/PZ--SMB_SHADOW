@@ -103,8 +103,10 @@ public final class SMBShadowCeu {
         double elevLuaQ = elevacao(sinLat, cosLat, decLuaQ, haLuaQ);
         double azLuaQ = azimute(cosLat, sinLat, decLuaQ, haLuaQ);
         s.solLuzElev = Math.max(elevSolQ, minRad) * R2D;
+        s.solLuzElevSemCorte = elevSolQ * R2D;
         s.solLuzAzim = azSolQ * R2D;
         s.luaLuzElev = Math.max(elevLuaQ, minRad) * R2D;
+        s.luaLuzElevSemCorte = elevLuaQ * R2D;
         s.luaLuzAzim = azLuaQ * R2D;
 
         double encoberto = Math.max(e.neblina, Math.max(e.chuva, e.neve));
@@ -113,7 +115,8 @@ public final class SMBShadowCeu {
         encoberto = Math.max(encoberto, 0.8 * nuv);
 
         double solElevGraus = s.solElevVerdadeira * R2D;
-        s.solForca = passo(0.0, SOL_PLENO, solElevGraus) * (1.0 - 0.85 * encoberto);
+        s.solEncoberto = 1.0 - 0.85 * encoberto;
+        s.solForca = passo(0.0, SOL_PLENO, solElevGraus) * s.solEncoberto;
 
         double luaElevGraus = s.luaElevVerdadeira * R2D;
         double luaCeu = brilho * passo(-1.0, 6.0, luaElevGraus);

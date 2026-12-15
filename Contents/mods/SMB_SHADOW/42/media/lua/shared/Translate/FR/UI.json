@@ -201,8 +201,15 @@
   "UI_SMB_SHADOW_Foto_TabelaCompartilhar": "Partagez le fichier .cube séparément du profil.",
   "UI_SMB_SHADOW_Parou_Placa": "Les ombres de SMB SHADOW se sont arrêtées pour cette session : la carte graphique a refusé une des étapes de rendu. Le jeu continue normalement, simplement sans les ombres du mod.",
   "UI_SMB_SHADOW_Parou_Interno": "Les ombres de SMB SHADOW se sont arrêtées pour cette session à cause d'une erreur interne du mod. Le jeu continue normalement, simplement sans les ombres du mod.",
-  "UI_SMB_SHADOW_Parou_Passos": "Pour réessayer, fermez puis relancez le jeu. Si cela se reproduit, mettez à jour le pilote de la carte graphique et envoyez le fichier console.txt sur la page du mod.",
+  "UI_SMB_SHADOW_Parou_Passos": "Pour réessayer, fermez puis relancez le jeu. Si cela se reproduit, mettez à jour le pilote de la carte graphique, ouvrez un ticket sur simbaproduz.com/ticket et envoyez le fichier console.txt.",
   "UI_SMB_SHADOW_Parou_Codigo": "Code pour le support : %1",
   "UI_SMB_SHADOW_Parou_Encaixe": "Les ombres de SMB SHADOW se sont arrêtées pour cette session : une partie du jeu que le mod modifie via ZombieBuddy n'a pas répondu, généralement après une mise à jour du jeu ou de ZombieBuddy. Le jeu continue normalement, simplement sans les ombres du mod.",
-  "UI_SMB_SHADOW_Parou_Encaixe_Passos": "Vérifiez s'il existe une mise à jour sur la page du mod. Si vous avez déjà la dernière version, envoyez le fichier console.txt sur la page du mod."
+  "UI_SMB_SHADOW_Parou_Encaixe_Passos": "Vérifiez s'il existe une mise à jour sur la page du mod. Si vous avez déjà la dernière version, ouvrez un ticket sur simbaproduz.com/ticket et envoyez le fichier console.txt.",
+  "UI_SMB_SHADOW_Parou_Placa_Passos": "Mettez à jour le pilote de la carte graphique et relancez le jeu. Si cela continue, ouvrez un ticket sur simbaproduz.com/ticket et envoyez le fichier console.txt.",
+  "UI_SMB_SHADOW_Parou_OpenGL": "Les ombres de SMB SHADOW ne peuvent pas fonctionner sur cet ordinateur : le jeu utilise une version d'OpenGL inférieure à la 3.3, et le mod en a besoin. Sur Mac, Project Zomboid tourne toujours avec cette version, donc SMB SHADOW ne fonctionne pas sur Mac. Le jeu continue normalement, simplement sans les ombres du mod.",
+  "UI_SMB_SHADOW_Parou_OpenGL_Passos": "Si vous n'êtes pas sur Mac, ouvrez un ticket sur simbaproduz.com/ticket et envoyez le fichier console.txt.",
+  "UI_SMB_SHADOW_Parou_Recusa": "Les ombres de SMB SHADOW se sont arrêtées pour cette session : le jeu n'a pas laissé le mod dessiner pendant plus de 10 secondes d'affilée. Le jeu continue normalement, simplement sans les ombres du mod.",
+  "UI_SMB_SHADOW_Parou_Recusa_Passos": "Cela peut venir d'un autre mod qui modifie l'image ou la caméra. Testez sans lui et relancez le jeu. Si cela continue, ouvrez un ticket sur simbaproduz.com/ticket et envoyez le fichier console.txt.",
+  "UI_SMB_SHADOW_Sem_Modulo": "Les ombres de SMB SHADOW ne se sont pas activées : la partie Java du mod n'a pas été chargée. SHADOW a besoin de ZombieBuddy installé et actif, avec le fichier SMB_SHADOW.jar approuvé dedans.",
+  "UI_SMB_SHADOW_Sem_Modulo_Passos": "Vérifiez ZombieBuddy dans la liste des mods, approuvez SMB_SHADOW.jar quand il le demande et relancez le jeu."
 }

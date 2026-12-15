@@ -357,6 +357,7 @@ final class SMBShadowCopa {
         GL20.glUniform2f(p.local("uSenCos"), (float) senE, (float) cosE);
         GL20.glUniform1fv(p.local("uVento"), r.vento);
         GL20.glUniform1f(p.local("uLimiar"), LIMIAR_ALFA);
+        GL20.glUniform1f(p.local("uFiltro"), SMBShadowEstado.solLiso() ? 1.0f : 0.0f);
         GL20.glUniform1f(p.local("uContato"), SMBShadowEstado.arvorePe() ? CONTATO : 0.0f);
         GL20.glUniform1i(p.local("uCor"), 0);
         for (int i = 0; i < SMBShadowGLState.ATRIBUTOS; i++) {

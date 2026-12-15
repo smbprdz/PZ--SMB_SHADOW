@@ -201,8 +201,15 @@
   "UI_SMB_SHADOW_Foto_TabelaCompartilhar": ".cube dosyasını profilden ayrı paylaş.",
   "UI_SMB_SHADOW_Parou_Placa": "SMB SHADOW gölgeleri bu oturum için durdu: ekran kartı çizim adımlarından birini reddetti. Oyun normal şekilde devam ediyor, yalnızca modun gölgeleri olmadan.",
   "UI_SMB_SHADOW_Parou_Interno": "SMB SHADOW gölgeleri bu oturum için modun iç hatası nedeniyle durdu. Oyun normal şekilde devam ediyor, yalnızca modun gölgeleri olmadan.",
-  "UI_SMB_SHADOW_Parou_Passos": "Yeniden denemek için oyunu kapatıp tekrar açın. Yine olursa ekran kartı sürücüsünü güncelleyin ve console.txt dosyasını modun sayfasında paylaşın.",
+  "UI_SMB_SHADOW_Parou_Passos": "Yeniden denemek için oyunu kapatıp tekrar açın. Tekrar olursa ekran kartı sürücüsünü güncelleyin, simbaproduz.com/ticket adresinde bir talep açın ve console.txt dosyasını gönderin.",
   "UI_SMB_SHADOW_Parou_Codigo": "Destek kodu: %1",
   "UI_SMB_SHADOW_Parou_Encaixe": "SMB SHADOW gölgeleri bu oturum için durdu: oyunun, modun ZombieBuddy üzerinden değiştirdiği bir kısmı yanıt vermedi; bu genellikle oyunun veya ZombieBuddy'nin bir güncellemesinden sonra olur. Oyun normal şekilde devam ediyor, yalnızca modun gölgeleri olmadan.",
-  "UI_SMB_SHADOW_Parou_Encaixe_Passos": "Modun sayfasında bir güncelleme olup olmadığına bakın. Zaten en yeni sürüme sahipseniz console.txt dosyasını modun sayfasında paylaşın."
+  "UI_SMB_SHADOW_Parou_Encaixe_Passos": "Modun sayfasında bir güncelleme olup olmadığına bakın. En yeni sürüme zaten sahipseniz simbaproduz.com/ticket adresinde bir talep açın ve console.txt dosyasını gönderin.",
+  "UI_SMB_SHADOW_Parou_Placa_Passos": "Ekran kartı sürücüsünü güncelleyin ve oyunu tekrar açın. Devam ederse simbaproduz.com/ticket adresinde bir talep açın ve console.txt dosyasını gönderin.",
+  "UI_SMB_SHADOW_Parou_OpenGL": "SMB SHADOW gölgeleri bu bilgisayarda çalışamaz: oyun 3.3'ün altında bir OpenGL sürümü kullanıyor ve mod bu sürüme ihtiyaç duyuyor. Mac'te Project Zomboid her zaman bu sürümle çalışır, bu yüzden SMB SHADOW Mac'te çalışmaz. Oyun normal şekilde devam ediyor, yalnızca modun gölgeleri olmadan.",
+  "UI_SMB_SHADOW_Parou_OpenGL_Passos": "Mac kullanmıyorsanız simbaproduz.com/ticket adresinde bir talep açın ve console.txt dosyasını gönderin.",
+  "UI_SMB_SHADOW_Parou_Recusa": "SMB SHADOW gölgeleri bu oturum için durdu: oyun, modun 10 saniyeden uzun süre art arda çizim yapmasına izin vermedi. Oyun normal şekilde devam ediyor, sadece modun gölgeleri olmadan.",
+  "UI_SMB_SHADOW_Parou_Recusa_Passos": "Bu, görüntüyü veya kamerayı değiştiren başka bir moddan kaynaklanabilir. Onsuz deneyin ve oyunu tekrar açın. Devam ederse simbaproduz.com/ticket adresinde bir talep açın ve console.txt dosyasını gönderin.",
+  "UI_SMB_SHADOW_Sem_Modulo": "SMB SHADOW gölgeleri açılmadı: modun Java kısmı yüklenmedi. SHADOW, kurulu ve etkin bir ZombieBuddy ile onun içinde onaylanmış SMB_SHADOW.jar dosyasına ihtiyaç duyar.",
+  "UI_SMB_SHADOW_Sem_Modulo_Passos": "Mod listesinde ZombieBuddy'yi kontrol edin, sorduğunda SMB_SHADOW.jar dosyasını onaylayın ve oyunu tekrar açın."
 }

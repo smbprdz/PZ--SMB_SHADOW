@@ -294,7 +294,8 @@ final class SMBShadowFoto {
                 resultado = "falha_" + erro.getClass().getSimpleName();
                 ligada = false;
                 GL.liberar();
-                System.out.println("[SMB SHADOW FOTO] " + resultado + ": " + erro.getMessage());
+                System.out.println("[SMB SHADOW FOTO] filtro de foto desligado nesta sessao (" + resultado + "): " + erro.getMessage()
+                        + "; as sombras seguem; feche e abra o jogo para usar o filtro de novo");
             }
         }
     };

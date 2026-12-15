@@ -201,8 +201,15 @@
   "UI_SMB_SHADOW_Foto_TabelaCompartilhar": "Del .cube-filen separat fra profilen.",
   "UI_SMB_SHADOW_Parou_Placa": "SMB SHADOWs skygger er stoppet i denne session: grafikkortet afviste et af tegnetrinnene. Spillet kører normalt videre, bare uden moddets skygger.",
   "UI_SMB_SHADOW_Parou_Interno": "SMB SHADOWs skygger er stoppet i denne session på grund af en intern fejl i moddet. Spillet kører normalt videre, bare uden moddets skygger.",
-  "UI_SMB_SHADOW_Parou_Passos": "Luk spillet, og åbn det igen for at prøve igen. Hvis det sker igen, så opdater driveren til grafikkortet, og send filen console.txt på moddets side.",
+  "UI_SMB_SHADOW_Parou_Passos": "Luk spillet, og åbn det igen for at prøve igen. Hvis det sker igen, så opdater driveren til grafikkortet, opret en ticket på simbaproduz.com/ticket, og send filen console.txt.",
   "UI_SMB_SHADOW_Parou_Codigo": "Kode til support: %1",
   "UI_SMB_SHADOW_Parou_Encaixe": "SMB SHADOWs skygger er stoppet i denne session: en del af spillet, som moddet ændrer via ZombieBuddy, svarede ikke, typisk efter en opdatering af spillet eller ZombieBuddy. Spillet kører normalt videre, bare uden moddets skygger.",
-  "UI_SMB_SHADOW_Parou_Encaixe_Passos": "Se efter en opdatering på moddets side. Hvis du allerede har den nyeste version, så send filen console.txt på moddets side."
+  "UI_SMB_SHADOW_Parou_Encaixe_Passos": "Se efter en opdatering på moddets side. Hvis du allerede har den nyeste version, så opret en ticket på simbaproduz.com/ticket, og send filen console.txt.",
+  "UI_SMB_SHADOW_Parou_Placa_Passos": "Opdater driveren til grafikkortet, og åbn spillet igen. Hvis det fortsætter, så opret en ticket på simbaproduz.com/ticket, og send filen console.txt.",
+  "UI_SMB_SHADOW_Parou_OpenGL": "SMB SHADOWs skygger kan ikke køre på denne computer: spillet bruger en version af OpenGL under 3.3, og moddet har brug for den. På Mac kører Project Zomboid altid på den version, så SMB SHADOW virker ikke på Mac. Spillet kører normalt videre, bare uden moddets skygger.",
+  "UI_SMB_SHADOW_Parou_OpenGL_Passos": "Hvis du ikke bruger en Mac, så opret en ticket på simbaproduz.com/ticket, og send filen console.txt.",
+  "UI_SMB_SHADOW_Parou_Recusa": "SMB SHADOWs skygger er stoppet i denne session: spillet lod ikke moddet tegne i mere end 10 sekunder i træk. Spillet kører normalt videre, bare uden moddets skygger.",
+  "UI_SMB_SHADOW_Parou_Recusa_Passos": "Det kan skyldes et andet mod, der ændrer billedet eller kameraet. Test uden det, og åbn spillet igen. Hvis det fortsætter, så opret en ticket på simbaproduz.com/ticket, og send filen console.txt.",
+  "UI_SMB_SHADOW_Sem_Modulo": "SMB SHADOWs skygger blev ikke slået til: moddets Java-del blev ikke indlæst. SHADOW kræver ZombieBuddy installeret og aktivt, med filen SMB_SHADOW.jar godkendt i det.",
+  "UI_SMB_SHADOW_Sem_Modulo_Passos": "Tjek ZombieBuddy i modlisten, godkend SMB_SHADOW.jar, når den spørger, og åbn spillet igen."
 }

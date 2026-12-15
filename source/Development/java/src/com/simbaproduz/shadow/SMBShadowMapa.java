@@ -60,6 +60,7 @@ final class SMBShadowMapa {
     private final SMBShadowAlvo[] alvos = {new SMBShadowAlvo(), new SMBShadowAlvo()};
     private long geracaoEstatica;
     private int foraDaRegiao;
+    private int semTextura;
     private int frente = -1;
     private int limiteRes;
 
@@ -264,7 +265,8 @@ final class SMBShadowMapa {
         if (tempo != null) {
             tempo.abrir(0);
         }
-        boolean terminou = fatia(alvo, r);
+        boolean descoberto = frente < 0 || !dentroDe(alvos[frente]);
+        boolean terminou = fatia(alvo, r, descoberto && SMBShadowEstado.solLiso() ? 3L : 1L);
         if (tempo != null) {
             tempo.fechar();
         }
@@ -279,9 +281,9 @@ final class SMBShadowMapa {
             if (SMBShadowMedidor.ligado()) {
                 SMBShadowMedidor.estatico(lotesPlanos.size() + contarChamadasRelevo(), totalPlanos * 2L,
                         pontosRelevo, fatiasDoTrabalho);
-                SMBShadowEstado.mapaInfo(String.format(Locale.ROOT, "wu%.0f_wv%.0f_planos%d_relevo%d_canteiros%d_canteirosPequenos%d_fora%d_espaco%.2f_z%d..%d_fatias%d_lotesReaproveitados%d_mascarasReaproveitadas%d",
+                SMBShadowEstado.mapaInfo(String.format(Locale.ROOT, "wu%.0f_wv%.0f_planos%d_relevo%d_canteiros%d_canteirosPequenos%d_fora%d_espaco%.2f_z%d..%d_fatias%d_lotesReaproveitados%d_mascarasReaproveitadas%d_semTextura%d",
                         alvo.wu, alvo.wv, totalPlanos, totalRelevo, canteirosDentro, canteirosPequenos, foraDaRegiao, espacoCelula(alvo.wu), alvo.zLo, alvo.zHi, fatiasDoTrabalho,
-                        lotesReaproveitados, mascarasReaproveitadas));
+                        lotesReaproveitados, mascarasReaproveitadas, semTextura));
             }
         }
     }
@@ -368,10 +370,13 @@ final class SMBShadowMapa {
     }
 
     private void regiaoVisivel(SMBShadowRetrato r, int zLo, int zHi) {
-        double d1a = r.offX / 64.0;
-        double d1b = (r.telaLargura * r.zoom + r.offX) / 64.0;
-        double d2a = r.offY / 32.0;
-        double d2b = (r.telaAltura * r.zoom + r.offY) / 32.0;
+        double zr = Math.max(r.zoom, r.zoomRegiao);
+        double ox = r.offX + r.telaLargura * (r.zoom - zr) * 0.5;
+        double oy = r.offY + r.telaAltura * (r.zoom - zr) * 0.5;
+        double d1a = ox / 64.0;
+        double d1b = (r.telaLargura * zr + ox) / 64.0;
+        double d2a = oy / 32.0;
+        double d2b = (r.telaAltura * zr + oy) / 32.0;
         double su = r.sombraLeste - r.sombraSul;
         double sv = 6.0 + r.sombraLeste + r.sombraSul;
         regiao[0] = Math.min(d1a + zLo * su, d1a + zHi * su) - 1.0;
@@ -398,12 +403,14 @@ final class SMBShadowMapa {
         Set<SMBShadowPoste.Posicao> basesPostes = new HashSet<>();
         SMBShadowAlvo regiaoAlvo = alvos[frente < 0 ? 0 : 1 - frente];
         int fora = 0;
+        int texturaZero = 0;
         for (SMBShadowCena.Nivel nivel : cena.niveis) {
             for (SMBShadowCena.Projetor p : nivel.projetores()) {
                 if (p.poste() != null && p.poste().base) {
                     basesPostes.add(new SMBShadowPoste.Posicao(p.x(), p.y(), p.z(), p.poste().familia));
                 }
                 if (p.cor().textura().getID() == 0) {
+                    texturaZero++;
                     continue;
                 }
                 if (!alcanca(p, regiaoAlvo)) {
@@ -430,6 +437,7 @@ final class SMBShadowMapa {
                 }
             }
         }
+        semTextura = texturaZero;
         double espacoAgora = espacoCelula(wuLotes);
         if (SMBShadowEstado.solEstavel() && vboPlanos != 0 && vboRelevo != 0 && espacoAgora == ultimoEspaco && loteOx == ultimoOx && loteOy == ultimoOy
                 && planos.equals(ultimosPlanos) && relevos.equals(ultimosRelevos)
@@ -753,10 +761,14 @@ final class SMBShadowMapa {
         return (int) Math.max(8, Math.min(200, 200.0 / (1.0 + inclinacao)));
     }
 
-    private boolean fatia(SMBShadowAlvo a, SMBShadowRetrato r) {
+    private boolean dentroDe(SMBShadowAlvo a) {
+        return regiao[0] >= a.u0 && regiao[1] >= a.v0 && regiao[2] <= a.u0 + a.wu && regiao[3] <= a.v0 + a.wv;
+    }
+
+    private boolean fatia(SMBShadowAlvo a, SMBShadowRetrato r, long multiplo) {
         estadoDoMapa(a);
         grade();
-        long orcamento = ORCAMENTO_PONTOS;
+        long orcamento = ORCAMENTO_PONTOS * multiplo;
         int porItem = planosPorItem(a);
         int itensPlanos = (totalPlanos + porItem - 1) / porItem;
         long custoPlano = (long) (3000.0 * (1.0 + Math.hypot(a.sx, a.sy)));

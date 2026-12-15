@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version" src="https://img.shields.io/badge/version-0.4.1-ff1b8d">
+  <img alt="Version" src="https://img.shields.io/badge/version-0.4.3-ff1b8d">
   <img alt="Game" src="https://img.shields.io/badge/Project%20Zomboid-42.22.2%20%7C%2042.23-3a3a3a">
   <img alt="Requires" src="https://img.shields.io/badge/requires-ZombieBuddy%202.3.4%2B-6a5acd">
   <img alt="License" src="https://img.shields.io/badge/license-GPL--3.0-2fb4ff">
@@ -99,7 +99,7 @@ The jar in `Contents/` can be rebuilt from `source/` and comes out **byte-for-by
 
 | File | SHA-256 | Built by |
 |---|---|---|
-| `Contents/mods/SMB_SHADOW/42/media/java/SMB_SHADOW.jar` | `71C805A972AC8F65C2B74D8FCCF4F3650AE0760D73ADD22F223B4D4D9E0BFC34` | `source/Tools/Build-SMBShadow.ps1` |
+| `Contents/mods/SMB_SHADOW/42/media/java/SMB_SHADOW.jar` | `28621F26C10E37275763114AD88AF0ECFDCF0B4962575A81142B69D8D807AFB4` | `source/Tools/Build-SMBShadow.ps1` |
 
 **What you need**
 

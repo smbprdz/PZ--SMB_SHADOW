@@ -62,6 +62,17 @@ public final class SMBShadowEstado {
     private static volatile boolean copaUmAlvo = true;
     private static volatile boolean arvorePe = true;
     private static volatile boolean solEstavel = true;
+    private static volatile boolean solLiso = true;
+    private static volatile boolean misturaTempo = true;
+    private static volatile boolean semGatherTeste;
+    private static volatile boolean recusaTeste;
+    private static volatile boolean shaderTeste;
+    private static int recusasSeguidas;
+    private static long recusaInicio;
+    private static long recusaUltima;
+    static final int RECUSAS_PARA_AVISO = 120;
+    static final long RECUSA_PERSISTENTE_NS = 10_000_000_000L;
+    private static final long RECUSA_INTERVALO_NS = 1_000_000_000L;
     private static volatile boolean leituraTela;
     private static volatile boolean penumbraLeve;
     private static volatile boolean recorte = true;
@@ -524,6 +535,57 @@ public final class SMBShadowEstado {
         arvorePe = valor;
     }
 
+    public static boolean semGatherTeste() {
+        return semGatherTeste;
+    }
+
+    public static void semGatherTeste(boolean valor) {
+        semGatherTeste = valor;
+    }
+
+    public static boolean recusaTeste() {
+        return recusaTeste;
+    }
+
+    public static void recusaTeste(boolean valor) {
+        recusaTeste = valor;
+    }
+
+    public static boolean shaderTeste() {
+        return shaderTeste;
+    }
+
+    public static void shaderTeste(boolean valor) {
+        shaderTeste = valor;
+    }
+
+    static void zerarFalha() {
+        synchronized (TRAVA) {
+            falhou = false;
+            falhaAvisada = false;
+            motivoFalha = "";
+            tipoFalha = "";
+            recusasSeguidas = 0;
+            geracao++;
+        }
+    }
+
+    public static boolean solLiso() {
+        return solLiso;
+    }
+
+    public static boolean misturaTempo() {
+        return solLiso && misturaTempo;
+    }
+
+    public static void misturaTempo(boolean valor) {
+        misturaTempo = valor;
+    }
+
+    public static void solLiso(boolean valor) {
+        solLiso = valor;
+    }
+
     public static boolean solEstavel() {
         return solEstavel;
     }
@@ -870,6 +932,32 @@ public final class SMBShadowEstado {
             ultimaRecusa = motivo;
             System.out.println("[SMB SHADOW] recusa: " + motivo);
         }
+        if (motivo.startsWith("luzes_") || motivo.equals("vista_invalida")) {
+            return;
+        }
+        String persistente = null;
+        synchronized (TRAVA) {
+            long agora = System.nanoTime();
+            if (recusasSeguidas == 0 || agora - recusaUltima > RECUSA_INTERVALO_NS) {
+                recusasSeguidas = 0;
+                recusaInicio = agora;
+            }
+            recusasSeguidas++;
+            recusaUltima = agora;
+            if (!falhou && recusasSeguidas >= RECUSAS_PARA_AVISO && agora - recusaInicio >= RECUSA_PERSISTENTE_NS) {
+                persistente = motivo;
+            }
+        }
+        if (persistente != null) {
+            System.out.println("[SMB SHADOW] recusa persistente: " + persistente + " em " + recusasSeguidas + " quadros seguidos sem desenhar");
+            falhar("recusa", new IllegalStateException("recusa_persistente_" + persistente));
+        }
+    }
+
+    static void desenhou() {
+        synchronized (TRAVA) {
+            recusasSeguidas = 0;
+        }
     }
 
     static void falhar(String onde, Throwable erro) {
@@ -880,7 +968,7 @@ public final class SMBShadowEstado {
             falhou = true;
             geracao++;
             motivoFalha = onde + ":" + erro.getClass().getSimpleName() + ":" + erro.getMessage();
-            tipoFalha = daPlaca(erro) ? "placa" : "interno";
+            tipoFalha = "recusa".equals(onde) ? "recusa" : daPlaca(erro) ? "placa" : "interno";
         }
         System.out.println("[SMB SHADOW] desligado nesta sessao (" + tipoFalha + "): " + motivoFalha);
     }
@@ -889,7 +977,8 @@ public final class SMBShadowEstado {
         for (Throwable e = erro; e != null; e = e.getCause()) {
             String m = e.getMessage() == null ? "" : e.getMessage();
             if (m.contains("_gl_") || m.startsWith("copia_fbo_incompleto") || m.startsWith("shadow_restore_failed")
-                    || e.getClass().getName().startsWith("org.lwjgl.")) {
+                    || m.startsWith("shader_compile_") || m.startsWith("shader_link_") || m.startsWith("requer_opengl_33")
+                    || m.contains("_fbo_incompleto") || e.getClass().getName().startsWith("org.lwjgl.")) {
                 return true;
             }
         }

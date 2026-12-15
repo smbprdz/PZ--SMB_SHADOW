@@ -83,10 +83,8 @@ final class SMBShadowGrosso {
             return;
         }
         boolean parcial = dinamico && mesmaFonte && fonteDinamica && mudou != null;
-        if (prog1 == null) {
-            prog1 = programas.obter(SMBShadowProgramas.TELA, SMBShadowProgramas.GROSSO1);
-            prog2 = programas.obter(SMBShadowProgramas.TELA, SMBShadowProgramas.GROSSO2);
-        }
+        prog1 = programas.obter(SMBShadowProgramas.TELA, SMBShadowProgramas.GROSSO1);
+        prog2 = programas.obter(SMBShadowProgramas.TELA, SMBShadowProgramas.GROSSO2);
         int nw1 = (largura + NIVEL1 - 1) / NIVEL1;
         int nh1 = (altura + NIVEL1 - 1) / NIVEL1;
         if (fbo1 == 0 || nw1 != w1 || nh1 != h1) {

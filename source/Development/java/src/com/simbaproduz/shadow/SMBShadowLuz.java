@@ -22,6 +22,7 @@ final class SMBShadowLuz {
     private static volatile double ultimoSul;
     private static volatile double ultimaForca;
     private static volatile double ultimaElevVerdadeira;
+    private static volatile double ultimaElevContinua;
     private static volatile double ultimoMeioDia;
     private static volatile double ultimasHorasLuz;
     private static volatile int ultimaFase;
@@ -54,8 +55,8 @@ final class SMBShadowLuz {
     }
 
     static String texto() {
-        return String.format(java.util.Locale.ROOT, "fonte=%s:hora%.3f:meio%.3f:luzH%.3f:elev%.3f:azim%.3f:elevVerd%.3f:leste%.4f:sul%.4f:forca%.3f:luaFase%d:luaBrilho%.3f:moonFloat%.2f:parcelaLua%.3f",
-                ultima, ultimaHora, ultimoMeioDia, ultimasHorasLuz, ultimaElev, ultimaAzim, ultimaElevVerdadeira, ultimoLeste, ultimoSul, ultimaForca,
+        return String.format(java.util.Locale.ROOT, "fonte=%s:hora%.3f:meio%.3f:luzH%.3f:elev%.3f:azim%.3f:elevVerd%.3f:elevCont%.3f:leste%.4f:sul%.4f:forca%.3f:luaFase%d:luaBrilho%.3f:moonFloat%.2f:parcelaLua%.3f",
+                ultima, ultimaHora, ultimoMeioDia, ultimasHorasLuz, ultimaElev, ultimaAzim, ultimaElevVerdadeira, ultimaElevContinua, ultimoLeste, ultimoSul, ultimaForca,
                 ultimaFase, ultimoBrilho, ultimoMoonFloat, ultimaParcela);
     }
 
@@ -91,6 +92,8 @@ final class SMBShadowLuz {
         if (f != null) {
             r.sombraLeste = f[0];
             r.sombraSul = f[1];
+            r.sombraLesteC = f[0];
+            r.sombraSulC = f[1];
             r.forca = f[2];
             r.luzAtiva = f[2] > SMBShadowCeu.FORCA_MINIMA ? 1 : 0;
             r.fonteLuz = "fixa";
@@ -139,14 +142,39 @@ final class SMBShadowLuz {
         e.pisoLuzNoite = pisoNoite();
         SaidaCeu s = SAIDA;
         SMBShadowCeu.calcular(e, s, SMBShadowEstado.solEstavel());
-        r.sombraLeste = s.sombraLeste;
-        r.sombraSul = s.sombraSul;
-        r.forca = s.luzForca;
-        r.fonteForcaSol = s.fonteDirecao == SaidaCeu.SOL ? s.solForca : 0.0;
-        r.ehLua = s.luzAtiva == SaidaCeu.LUA;
-        r.luzAtiva = s.luzAtiva == SaidaCeu.NENHUMA || (r.ehLua && !SMBShadowEstado.lua()) ? 0 : 1;
+        boolean sol = s.fonteDirecao == SaidaCeu.SOL;
+        int ativa = s.luzAtiva;
+        if (SMBShadowEstado.solLiso()) {
+            double forcaSol = SMBShadowCrepusculo.forcaSol(s.solElevVerdadeira, s.solEncoberto);
+            double elevQ = SMBShadowCrepusculo.elevacao(sol ? s.solLuzElevSemCorte : s.luaLuzElevSemCorte);
+            double azimQ = sol ? s.solLuzAzim : s.luaLuzAzim;
+            double elevC = SMBShadowCrepusculo.elevacao(sol ? s.solElevVerdadeira : s.luaElevVerdadeira);
+            double azimC = sol ? s.solAzimVerdadeiro : s.luaAzimVerdadeiro;
+            r.sombraLeste = SMBShadowCrepusculo.leste(elevQ, azimQ);
+            r.sombraSul = SMBShadowCrepusculo.sul(elevQ, azimQ);
+            r.sombraLesteC = SMBShadowCrepusculo.leste(elevC, azimC);
+            r.sombraSulC = SMBShadowCrepusculo.sul(elevC, azimC);
+            r.forca = sol ? forcaSol : s.luzForca;
+            r.fonteForcaSol = sol ? forcaSol : 0.0;
+            if (sol) {
+                ativa = forcaSol > SMBShadowCeu.FORCA_MINIMA ? SaidaCeu.SOL : SaidaCeu.NENHUMA;
+            }
+            ultimaElev = elevQ;
+            ultimaElevContinua = elevC;
+        } else {
+            r.sombraLeste = s.sombraLeste;
+            r.sombraSul = s.sombraSul;
+            r.sombraLesteC = s.sombraLeste;
+            r.sombraSulC = s.sombraSul;
+            r.forca = s.luzForca;
+            r.fonteForcaSol = sol ? s.solForca : 0.0;
+            ultimaElev = s.luzElev;
+            ultimaElevContinua = s.luzElev;
+        }
+        r.ehLua = ativa == SaidaCeu.LUA;
+        r.luzAtiva = ativa == SaidaCeu.NENHUMA || (r.ehLua && !SMBShadowEstado.lua()) ? 0 : 1;
         r.escalaCeu = r.ehLua ? parcelaLua(r.jogador, e.moonFloat) / LUA_MAXIMA : 1.0;
-        r.fonteLuz = s.luzAtiva == SaidaCeu.SOL ? "ceu_sol" : s.luzAtiva == SaidaCeu.LUA ? "ceu_lua" : "ceu_nenhuma";
+        r.fonteLuz = ativa == SaidaCeu.SOL ? "ceu_sol" : ativa == SaidaCeu.LUA ? "ceu_lua" : "ceu_nenhuma";
         ultimaFase = s.luaFase8;
         ultimaParcela = r.ehLua ? r.escalaCeu * LUA_MAXIMA : 0.0;
         ultimoBrilho = s.luaBrilho;
@@ -155,11 +183,10 @@ final class SMBShadowLuz {
         ultimaHora = e.hora;
         ultimoMeioDia = e.meioDia;
         ultimasHorasLuz = e.horasLuz;
-        ultimaElev = s.luzElev;
         ultimaAzim = s.luzAzim;
         ultimaElevVerdadeira = s.solElevVerdadeira;
-        ultimoLeste = s.sombraLeste;
-        ultimoSul = s.sombraSul;
-        ultimaForca = s.luzForca;
+        ultimoLeste = r.sombraLeste;
+        ultimoSul = r.sombraSul;
+        ultimaForca = r.forca;
     }
 }

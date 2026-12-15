@@ -1,5 +1,5 @@
 #version 330
-#extension GL_ARB_texture_gather : require
+#extension GL_ARB_texture_gather : enable
 
 uniform sampler2D uProf;
 uniform sampler2D uMascara;
@@ -25,6 +25,16 @@ uniform float uS;
 uniform int uModo;
 uniform int uTemMapa;
 uniform vec2 uSombra;
+uniform vec2 uSombraC;
+uniform float uRuidoChao;
+uniform float uMistura;
+uniform sampler2D uMapaBrutoV;
+uniform sampler2D uIdMapaV;
+uniform sampler2D uVeuMapaV;
+uniform vec4 uMapaGeoV;
+uniform vec2 uMapaZV;
+uniform vec2 uSombraV;
+uniform vec2 uTamMapaV;
 uniform vec4 uMapaGeo;
 uniform vec2 uMapaZ;
 uniform vec2 uRaio;
@@ -78,6 +88,34 @@ uniform int uLuzSuaveLigado;
 #endif
 
 out vec4 corSaida;
+#if defined(GL_ARB_texture_gather) && !defined(SMB_SEM_GATHER)
+#define SMB_JUNTAR(s, c) textureGather(s, c)
+#define SMB_JUNTAR_CAMADA(s, c) textureGather(s, c)
+#else
+vec4 smbJuntar(sampler2D s, vec2 uv)
+{
+    ivec2 tam = textureSize(s, 0);
+    ivec2 a = ivec2(floor(uv * vec2(tam) - 0.5));
+    ivec2 lim = tam - 1;
+    ivec2 p0 = clamp(a, ivec2(0), lim);
+    ivec2 p1 = clamp(a + 1, ivec2(0), lim);
+    return vec4(texelFetch(s, ivec2(p0.x, p1.y), 0).r, texelFetch(s, p1, 0).r, texelFetch(s, ivec2(p1.x, p0.y), 0).r, texelFetch(s, p0, 0).r);
+}
+#define SMB_JUNTAR(s, c) smbJuntar(s, c)
+#endif
+#if !defined(GL_ARB_texture_gather) || defined(SMB_SEM_GATHER)
+vec4 smbJuntarCamada(sampler2DArray s, vec3 c)
+{
+    ivec2 tam = textureSize(s, 0).xy;
+    ivec2 a = ivec2(floor(c.xy * vec2(tam) - 0.5));
+    ivec2 lim = tam - 1;
+    ivec2 p0 = clamp(a, ivec2(0), lim);
+    ivec2 p1 = clamp(a + 1, ivec2(0), lim);
+    int k = int(c.z + 0.5);
+    return vec4(texelFetch(s, ivec3(p0.x, p1.y, k), 0).r, texelFetch(s, ivec3(p1, k), 0).r, texelFetch(s, ivec3(p1.x, p0.y, k), 0).r, texelFetch(s, ivec3(p0, k), 0).r);
+}
+#define SMB_JUNTAR_CAMADA(s, c) smbJuntarCamada(s, c)
+#endif
 #ifdef SMB_CAMINHO
 int gCaminho = 0;
 #define SMB_MARCAR(n) gCaminho = n
@@ -156,10 +194,10 @@ vec3 toque(vec2 uv, vec4 refs, float zq, float proprio)
     vec2 t = uv * uTamMapa - 0.5;
     vec2 f = fract(t);
     vec4 peso = vec4((1.0 - f.x) * f.y, f.x * f.y, f.x * (1.0 - f.y), (1.0 - f.x) * (1.0 - f.y));
-    vec4 d = textureGather(uMapaBruto, uv);
+    vec4 d = SMB_JUNTAR(uMapaBruto, uv);
     vec4 bloq = vec4(greaterThan(refs, d));
     if (proprio > 0.5) {
-        vec4 ids = textureGather(uIdMapa, uv) * 65535.0;
+        vec4 ids = SMB_JUNTAR(uIdMapa, uv) * 65535.0;
         bloq *= vec4(greaterThan(abs(ids - vec4(proprio)), vec4(0.5))) * vec4(lessThan(ids, vec4(65534.5)));
     }
     vec4 dist = max(vec4(0.0), vec4(uMapaZ.x) - d / uMapaZ.y - vec4(zq)) * uComprimento;
@@ -214,6 +252,167 @@ bool cheioFino(vec2 uv, vec2 raio, float ref)
 }
 #endif
 
+vec2 uvContinuo(vec3 q, vec2 uvS, float menor)
+{
+    vec2 d = uSombra - uSombraC;
+    vec2 dUV = vec2((d.x - d.y) * uMapaGeo.z, (d.x + d.y) * uMapaGeo.w);
+    if (dot(dUV, dUV) < 1e-14) {
+        return uvS;
+    }
+    vec2 base = uvS - q.z * dUV;
+    float topo = max(q.z, uMapaZ.x - menor / uMapaZ.y);
+    float h = topo;
+    for (int i = 0; i < 2; i++) {
+        float d0 = textureLod(uMapaBruto, base + h * dUV, 0.0).r;
+        h = clamp(uMapaZ.x - d0 / uMapaZ.y, q.z, topo);
+    }
+    return base + h * dUV;
+}
+
+
+vec2 uvContinuoV(vec3 q, vec2 uvS, float topoAltura)
+{
+    vec2 d = uSombraV - uSombraC;
+    vec2 dUV = vec2((d.x - d.y) * uMapaGeoV.z, (d.x + d.y) * uMapaGeoV.w);
+    if (dot(dUV, dUV) < 1e-14) {
+        return uvS;
+    }
+    vec2 base = uvS - q.z * dUV;
+    float topo = max(q.z, topoAltura);
+    float h = topo;
+    for (int i = 0; i < 2; i++) {
+        float d0 = textureLod(uMapaBrutoV, base + h * dUV, 0.0).r;
+        h = clamp(uMapaZV.x - d0 / uMapaZV.y, q.z, topo);
+    }
+    return base + h * dUV;
+}
+
+vec4 refsPlanoV(vec2 uv, float ref, vec3 plano)
+{
+    return min(vec4(ref + dot(floor(uv * uTamMapaV - 0.5), plano.xy)) + vec4(plano.y, plano.x + plano.y, plano.x, 0.0), vec4(plano.z));
+}
+
+vec3 toqueVelho(vec2 uv, vec4 refs, float zq, float proprio)
+{
+    vec2 t = uv * uTamMapaV - 0.5;
+    vec2 f = fract(t);
+    vec4 peso = vec4((1.0 - f.x) * f.y, f.x * f.y, f.x * (1.0 - f.y), (1.0 - f.x) * (1.0 - f.y));
+    vec4 d = SMB_JUNTAR(uMapaBrutoV, uv);
+    vec4 bloq = vec4(greaterThan(refs, d));
+    if (proprio > 0.5) {
+        vec4 ids = SMB_JUNTAR(uIdMapaV, uv) * 65535.0;
+        bloq *= vec4(greaterThan(abs(ids - vec4(proprio)), vec4(0.5))) * vec4(lessThan(ids, vec4(65534.5)));
+    }
+    vec4 dist = max(vec4(0.0), vec4(uMapaZV.x) - d / uMapaZV.y - vec4(zq)) * length(uSombraV);
+    vec4 forca = uPonta.x > 0.0 ? 1.0 - uPonta.x * smoothstep(vec4(uPonta.y), vec4(uPonta.z), dist) : vec4(1.0);
+    vec4 longe = smoothstep(vec4(uPonta.y * 0.5), vec4(uPonta.w), dist);
+    vec4 b = peso * bloq * forca;
+    vec4 af = bloq * forca * longe;
+    return vec3(dot(b, vec4(1.0) - longe), dot(b, longe), max(max(af.x, af.y), max(af.z, af.w)));
+}
+
+vec3 toqueDuplo(vec2 uv, vec4 refs, float zq, float proprio, out vec3 corpo)
+{
+    vec2 t = uv * uTamMapa - 0.5;
+    vec2 f = fract(t);
+    vec4 peso = vec4((1.0 - f.x) * f.y, f.x * f.y, f.x * (1.0 - f.y), (1.0 - f.x) * (1.0 - f.y));
+    vec4 d = SMB_JUNTAR(uMapaBruto, uv);
+    vec4 bloq = vec4(greaterThan(refs, d));
+    vec4 ids = SMB_JUNTAR(uIdMapa, uv) * 65535.0;
+    if (proprio > 0.5) {
+        bloq *= vec4(greaterThan(abs(ids - vec4(proprio)), vec4(0.5))) * vec4(lessThan(ids, vec4(65534.5)));
+    }
+    vec4 bloqC = bloq * vec4(greaterThan(ids, vec4(16384.5))) * vec4(lessThan(ids, vec4(65534.5)));
+    vec4 dist = max(vec4(0.0), vec4(uMapaZ.x) - d / uMapaZ.y - vec4(zq)) * uComprimento;
+    vec4 forca = uPonta.x > 0.0 ? 1.0 - uPonta.x * smoothstep(vec4(uPonta.y), vec4(uPonta.z), dist) : vec4(1.0);
+    vec4 longe = smoothstep(vec4(uPonta.y * 0.5), vec4(uPonta.w), dist);
+    vec4 b = peso * bloq * forca;
+    vec4 af = bloq * forca * longe;
+    vec4 bc = peso * bloqC * forca;
+    vec4 afc = bloqC * forca * longe;
+    corpo = vec3(dot(bc, vec4(1.0) - longe), dot(bc, longe), max(max(afc.x, afc.y), max(afc.z, afc.w)));
+    return vec3(dot(b, vec4(1.0) - longe), dot(b, longe), max(max(af.x, af.y), max(af.z, af.w)));
+}
+
+float somarAnel(float perto, float longe, float teto)
+{
+    float fracao = teto > 0.0 ? clamp(longe / (6.0 * teto), 0.0, 1.0) : 0.0;
+    return clamp(perto / 6.0 + teto * fracao * smoothstep(uFino.x, uFino.y, fracao), 0.0, 1.0);
+}
+
+mat2 giroEm(vec3 q, vec2 uv, out mat2 rotLonge)
+{
+    vec2 celula = uRuidoChao > 0.5 ? floor(q.xy * (96.0 / max(uZoom, 0.05))) : floor(uv * uTamMapa * 2.0);
+    float giro = 6.2831853 * fract(52.9829189 * fract(dot(celula, vec2(0.06711056, 0.00583715))));
+    float c = cos(giro);
+    float sn = sin(giro);
+    rotLonge = mat2(-sn, c, -c, -sn);
+    return mat2(c, sn, -sn, c);
+}
+
+float anelVelho(vec2 uv, float ref, vec3 planoTexel, bool plano, vec2 raioPerto, vec2 raioLonge, mat2 rot, mat2 rotLonge, float zq, float proprio)
+{
+    float perto = 0.0;
+    float longe = 0.0;
+    float teto = 0.0;
+#ifdef SMB_LEVE
+    const int PASSO = 2;
+    const int DESLOC = 1;
+    const float PESO = 2.0;
+#else
+    const int PASSO = 1;
+    const int DESLOC = 0;
+    const float PESO = 1.0;
+#endif
+    for (int i = 0; i < 6; i += PASSO) {
+        vec2 o1 = (rot * ANEL[i]) * raioPerto;
+        vec2 o2 = (rotLonge * ANEL[i + DESLOC]) * raioLonge;
+        vec4 r1 = plano ? refsPlanoV(uv + o1, ref, planoTexel) : vec4(ref);
+        vec4 r2 = plano ? refsPlanoV(uv + o2, ref, planoTexel) : vec4(ref);
+        perto += PESO * toqueVelho(uv + o1, r1, zq, proprio).x;
+        vec3 l = toqueVelho(uv + o2, r2, zq, proprio);
+        longe += PESO * l.y;
+        teto = max(teto, l.z);
+    }
+    return somarAnel(perto, longe, teto);
+}
+
+float misturar(vec3 q, float vies, bool comCapim, vec2 grad, float alturaTopo, bool plano, vec2 raioPertoA, mat2 rot, mat2 rotLonge,
+    float proprio, float corpo, float resultadoA)
+{
+    float u = (q.x - q.y) + q.z * (uSombraV.x - uSombraV.y);
+    float v = (q.x + q.y) + q.z * (uSombraV.x + uSombraV.y);
+    vec2 uvB = vec2((u - uMapaGeoV.x) * uMapaGeoV.z, (v - uMapaGeoV.y) * uMapaGeoV.w);
+    if (uvB.x <= 0.0 || uvB.y <= 0.0 || uvB.x >= 1.0 || uvB.y >= 1.0) {
+        return mix(1.0 - corpo, resultadoA, uMistura);
+    }
+    uvB = uvContinuoV(q, uvB, alturaTopo);
+    float refB = (uMapaZV.x - (q.z + vies)) * uMapaZV.y;
+    float refToqueB = refB;
+    vec3 planoTexelB = vec3(0.0);
+    if (plano) {
+        vec2 gradB;
+        if (grad.x * grad.y > 0.0) {
+            float sx = uSombraV.x < 0.0 ? min(uSombraV.x, -0.02) : max(uSombraV.x, 0.02);
+            gradB = (-uMapaZV.y / (2.0 * sx)) * vec2(1.0 / uMapaGeoV.z, 1.0 / uMapaGeoV.w);
+        } else {
+            float sy = uSombraV.y < 0.0 ? min(uSombraV.y, -0.02) : max(uSombraV.y, 0.02);
+            gradB = (uMapaZV.y / (2.0 * sy)) * vec2(1.0 / uMapaGeoV.z, -1.0 / uMapaGeoV.w);
+        }
+        vec2 gradTexelB = gradB / uTamMapaV;
+        planoTexelB = vec3(gradTexelB, refB + max(0.0, q.z - floor(q.z + 0.02)) * uMapaZV.y);
+        refToqueB = refB + dot(0.5 - uvB * uTamMapaV, gradTexelB);
+    }
+    vec2 raioPertoB = raioPertoA * (uMapaGeoV.zw / uMapaGeo.zw);
+    vec2 raioLongeB = raioPertoB + uAbertura * uMapaGeoV.zw;
+    float sombraB = anelVelho(uvB, refToqueB, planoTexelB, plano, raioPertoB, raioLongeB, rot, rotLonge, q.z, proprio);
+    vec4 veuB = texture(uVeuMapaV, uvB);
+    float veuAquiB = refB > 1.0 - veuB.g + 0.004 ? veuB.r : 0.0;
+    float capimB = comCapim && refB > 1.0 - veuB.a + 0.004 ? veuB.b : 0.0;
+    float resultadoB = 1.0 - max(max(sombraB, corpo), max(veuAquiB, capimB));
+    return mix(resultadoB, resultadoA, uMistura);
+}
+
 #ifdef SMB_HELI
 float elipseHeli(vec2 p, vec2 r)
 {
@@ -246,7 +445,7 @@ float heliEm(vec3 q)
     if (q.z >= uHeliPos.z) {
         return 0.0;
     }
-    vec2 m = q.xy - (uHeliPos.z - q.z) * uSombra - uHeliPos.xy;
+    vec2 m = q.xy - (uHeliPos.z - q.z) * uSombraC - uHeliPos.xy;
     float w = uHeliPos.w;
     float alcance = 10.0 + 2.0 * w;
     if (dot(m, m) > alcance * alcance) {
@@ -319,8 +518,8 @@ float comparar(vec3 q, float vies, float escala, float proprio, bool comCapim, v
     vec4 gc = texelFetch(uGrosso, ivec2(g0.x, g1.y), 0);
     vec4 gd = texelFetch(uGrosso, g1, 0);
     float veuPerto = max(max(ga.b, gb.b), max(gc.b, gd.b));
+    float menor = min(min(ga.r, gb.r), min(gc.r, gd.r));
     if (veuPerto <= 0.0) {
-        float menor = min(min(ga.r, gb.r), min(gc.r, gd.r));
         if (menor >= refLivre) {
             SMB_MARCAR(2);
             return comCapim ? 1.0 - capimEm(uv, ref) : 1.0;
@@ -333,9 +532,17 @@ float comparar(vec3 q, float vies, float escala, float proprio, bool comCapim, v
             return uPonta.x * smoothstep(uPonta.y, uPonta.z, dist0);
         }
     }
+    uv = uvContinuo(q, uv, menor);
+    bool misturando = uMistura < 0.999;
     if (livreFino(uv, raioLonge, refLivre)) {
         SMB_MARCAR(4);
-        return comCapim ? 1.0 - capimEm(uv, ref) : 1.0;
+        float livre = comCapim ? 1.0 - capimEm(uv, ref) : 1.0;
+        if (misturando) {
+            mat2 rlL;
+            mat2 rL = giroEm(q, uv, rlL);
+            livre = misturar(q, vies, comCapim, grad, uMapaZ.x - menor / uMapaZ.y, plano, raioPerto, rL, rlL, proprio, 0.0, livre);
+        }
+        return livre;
     }
     SMB_MARCAR(5);
 #ifdef SMB_CAMINHO
@@ -343,7 +550,7 @@ float comparar(vec3 q, float vies, float escala, float proprio, bool comCapim, v
         SMB_MARCAR(6);
     }
 #endif
-    vec2 celula = floor(uv * uTamMapa * 2.0);
+    vec2 celula = uRuidoChao > 0.5 ? floor(q.xy * (96.0 / max(uZoom, 0.05))) : floor(uv * uTamMapa * 2.0);
     float giro = 6.2831853 * fract(52.9829189 * fract(dot(celula, vec2(0.06711056, 0.00583715))));
     float c = cos(giro);
     float sn = sin(giro);
@@ -352,6 +559,9 @@ float comparar(vec3 q, float vies, float escala, float proprio, bool comCapim, v
     float perto = 0.0;
     float longe = 0.0;
     float teto = 0.0;
+    float pertoC = 0.0;
+    float longeC = 0.0;
+    float tetoC = 0.0;
 #ifdef SMB_LEVE
     const int PASSO = 2;
     const int DESLOC = 1;
@@ -361,7 +571,23 @@ float comparar(vec3 q, float vies, float escala, float proprio, bool comCapim, v
     const int DESLOC = 0;
     const float PESO = 1.0;
 #endif
-    if (plano) {
+    if (misturando) {
+        for (int i = 0; i < 6; i += PASSO) {
+            vec2 o1 = (rot * ANEL[i]) * raioPerto;
+            vec2 o2 = (rotLonge * ANEL[i + DESLOC]) * raioLonge;
+            vec4 r1 = plano ? refsPlano(uv + o1, refToque, planoTexel) : vec4(ref);
+            vec4 r2 = plano ? refsPlano(uv + o2, refToque, planoTexel) : vec4(ref);
+            vec3 c1;
+            vec3 c2;
+            perto += PESO * toqueDuplo(uv + o1, r1, q.z, proprio, c1).x;
+            pertoC += PESO * c1.x;
+            vec3 l = toqueDuplo(uv + o2, r2, q.z, proprio, c2);
+            longe += PESO * l.y;
+            teto = max(teto, l.z);
+            longeC += PESO * c2.y;
+            tetoC = max(tetoC, c2.z);
+        }
+    } else if (plano) {
         for (int i = 0; i < 6; i += PASSO) {
             vec2 o1 = (rot * ANEL[i]) * raioPerto;
             vec2 o2 = (rotLonge * ANEL[i + DESLOC]) * raioLonge;
@@ -385,7 +611,12 @@ float comparar(vec3 q, float vies, float escala, float proprio, bool comCapim, v
     vec4 veu = texture(uVeuMapa, uv);
     float veuAqui = ref > 1.0 - veu.g + 0.004 ? veu.r : 0.0;
     float capimAqui = comCapim && ref > 1.0 - veu.a + 0.004 ? veu.b : 0.0;
-    return 1.0 - max(sombra, max(veuAqui, capimAqui));
+    float resultado = 1.0 - max(sombra, max(veuAqui, capimAqui));
+    if (misturando) {
+        resultado = misturar(q, vies, comCapim, grad, uMapaZ.x - menor / uMapaZ.y, plano, raioPerto, rot, rotLonge, proprio,
+            somarAnel(pertoC, longeC, tetoC), resultado);
+    }
+    return resultado;
 }
 
 #ifdef SMB_DENTRO
@@ -444,14 +675,68 @@ float toqueDentro(vec2 uv, float ref, float proprio, float topo)
     vec2 t = uv * uTamMapa - 0.5;
     vec2 f = fract(t);
     vec4 peso = vec4((1.0 - f.x) * f.y, f.x * f.y, f.x * (1.0 - f.y), (1.0 - f.x) * (1.0 - f.y));
-    vec4 d = textureGather(uMapaBruto, uv);
+    vec4 d = SMB_JUNTAR(uMapaBruto, uv);
     vec4 bloq = vec4(greaterThan(vec4(ref), d));
     if (proprio > 0.5) {
-        vec4 ids = textureGather(uIdMapa, uv) * 65535.0;
+        vec4 ids = SMB_JUNTAR(uIdMapa, uv) * 65535.0;
         vec4 acima = vec4(greaterThan(vec4(uMapaZ.x) - d / uMapaZ.y, vec4(topo)));
         bloq *= max(vec4(greaterThan(abs(ids - vec4(proprio)), vec4(0.5))), acima) * vec4(lessThan(ids, vec4(65534.5)));
     }
     return dot(peso, bloq);
+}
+
+float toqueDentroMistura(int modo, vec2 uv, float ref, float proprio, float topo)
+{
+    vec2 t = uv * (modo == 0 ? uTamMapa : uTamMapaV) - 0.5;
+    vec2 f = fract(t);
+    vec4 peso = vec4((1.0 - f.x) * f.y, f.x * f.y, f.x * (1.0 - f.y), (1.0 - f.x) * (1.0 - f.y));
+    vec4 d;
+    vec4 ids;
+    vec2 z;
+    if (modo == 0) {
+        d = SMB_JUNTAR(uMapaBruto, uv);
+        ids = SMB_JUNTAR(uIdMapa, uv) * 65535.0;
+        z = uMapaZ;
+    } else {
+        d = SMB_JUNTAR(uMapaBrutoV, uv);
+        ids = SMB_JUNTAR(uIdMapaV, uv) * 65535.0;
+        z = uMapaZV;
+    }
+    vec4 bloq = vec4(greaterThan(vec4(ref), d));
+    if (modo == 0) {
+        bloq *= vec4(greaterThan(ids, vec4(16384.5))) * vec4(lessThan(ids, vec4(65534.5)));
+    }
+    if (proprio > 0.5) {
+        vec4 acima = vec4(greaterThan(vec4(z.x) - d / z.y, vec4(topo)));
+        bloq *= max(vec4(greaterThan(abs(ids - vec4(proprio)), vec4(0.5))), acima) * vec4(lessThan(ids, vec4(65534.5)));
+    }
+    return dot(peso, bloq);
+}
+
+float misturarDentro(vec3 q, float vies, float proprio, float topo, float alturaTopo, vec2 uvA, float refA, vec2 raioA, mat2 rot, float resultadoA)
+{
+    float corpo = toqueDentroMistura(0, uvA, refA, proprio, topo);
+    for (int i = 0; i < 6; i++) {
+        corpo += toqueDentroMistura(0, uvA + (rot * ANEL[i]) * raioA, refA, proprio, topo);
+    }
+    corpo /= 7.0;
+    float u = (q.x - q.y) + q.z * (uSombraV.x - uSombraV.y);
+    float v = (q.x + q.y) + q.z * (uSombraV.x + uSombraV.y);
+    vec2 uvB = vec2((u - uMapaGeoV.x) * uMapaGeoV.z, (v - uMapaGeoV.y) * uMapaGeoV.w);
+    if (uvB.x <= 0.0 || uvB.y <= 0.0 || uvB.x >= 1.0 || uvB.y >= 1.0) {
+        return mix(1.0 - corpo, resultadoA, uMistura);
+    }
+    uvB = uvContinuoV(q, uvB, alturaTopo);
+    float refB = (uMapaZV.x - (q.z + vies)) * uMapaZV.y;
+    vec2 raioB = raioA * (uMapaGeoV.zw / uMapaGeo.zw);
+    float sombraB = toqueDentroMistura(1, uvB, refB, proprio, topo);
+    for (int i = 0; i < 6; i++) {
+        sombraB += toqueDentroMistura(1, uvB + (rot * ANEL[i]) * raioB, refB, proprio, topo);
+    }
+    sombraB /= 7.0;
+    vec4 veuB = texture(uVeuMapaV, uvB);
+    float veuAquiB = refB > 1.0 - veuB.g + 0.004 ? veuB.r : 0.0;
+    return mix(1.0 - max(max(sombraB, corpo), veuAquiB), resultadoA, uMistura);
 }
 
 float compararDentro(vec3 q, float vies, float escala, float proprio)
@@ -476,16 +761,18 @@ float compararDentro(vec3 q, float vies, float escala, float proprio)
     vec4 gc = texelFetch(uGrosso, ivec2(g0.x, g1.y), 0);
     vec4 gd = texelFetch(uGrosso, g1, 0);
     float veuPerto = max(max(ga.b, gb.b), max(gc.b, gd.b));
+    float menor = min(min(ga.r, gb.r), min(gc.r, gd.r));
     if (veuPerto <= 0.0) {
-        if (min(min(ga.r, gb.r), min(gc.r, gd.r)) >= ref) {
+        if (menor >= ref) {
             return 1.0;
         }
         if (proprio < 0.5 && max(max(ga.g, gb.g), max(gc.g, gd.g)) < ref) {
             return 0.0;
         }
     }
+    uv = uvContinuo(q, uv, menor);
     vec2 raio = uRaio * escala + 0.5 * uAbertura * uAberturaDentro * uMapaGeo.zw;
-    vec2 celula = floor(uv * uTamMapa * 2.0);
+    vec2 celula = uRuidoChao > 0.5 ? floor(q.xy * (96.0 / max(uZoom, 0.05))) : floor(uv * uTamMapa * 2.0);
     float giro = 6.2831853 * fract(52.9829189 * fract(dot(celula, vec2(0.06711056, 0.00583715))));
     mat2 rot = mat2(cos(giro), sin(giro), -sin(giro), cos(giro));
     float sombra = toqueDentro(uv, ref, proprio, topo);
@@ -495,7 +782,11 @@ float compararDentro(vec3 q, float vies, float escala, float proprio)
     sombra /= 7.0;
     vec4 veu = texture(uVeuMapa, uv);
     float veuAqui = ref > 1.0 - veu.g + 0.004 ? veu.r : 0.0;
-    return 1.0 - max(sombra, veuAqui);
+    float resultado = 1.0 - max(sombra, veuAqui);
+    if (uMistura < 0.999) {
+        resultado = misturarDentro(q, vies, proprio, topo, uMapaZ.x - menor / uMapaZ.y, uv, ref, raio, rot, resultado);
+    }
+    return resultado;
 }
 
 #endif
@@ -598,7 +889,7 @@ float amostraLuz(vec4 c, int i, int extra)
     if (uLuzSuaveLigado == 0) {
         return borda * (1.0 - texture(uLuzMapas, vec4(uv, camada, ref)));
     }
-    vec4 g = textureGather(uLuzBruto, vec3(uv, camada));
+    vec4 g = SMB_JUNTAR_CAMADA(uLuzBruto, vec3(uv, camada));
     float somaB = 0.0;
     float contB = 0.0;
     for (int k = 0; k < 4; k++) {
@@ -845,7 +1136,7 @@ void main()
             float projetada = 1.0 - comparar(p, uVies.x + uRecuo, 2.5, corpoId, true, vec2(0.0));
             if (veiculo && projetada < 0.999) {
                 vec3 normal = normalEm(t, p, prof, 2);
-                vec3 luz = normalize(vec3(-uSombra, ANDAR));
+                vec3 luz = normalize(vec3(-uSombraC, ANDAR));
                 float faceNaSombra = smoothstep(0.025, 0.23, -dot(normal, luz));
                 projetada = max(projetada, faceNaSombra);
             }
@@ -950,7 +1241,7 @@ void main()
             float forcaAltura = mix(uForca, uForcaEmPe, smoothstep(uRasteiro.x, uRasteiro.y, altura));
             if (parede) {
                 bool usaW = naW && (!naN || dW < dN);
-                float incidencia = smoothstep(0.0, max(uIncidencia, 0.001), (usaW ? -uSombra.x : -uSombra.y) / max(length(uSombra), 0.0001));
+                float incidencia = smoothstep(0.0, max(uIncidencia, 0.001), (usaW ? -uSombraC.x : -uSombraC.y) / max(length(uSombraC), 0.0001));
                 escuro = incidencia <= 0.0 ? 0.0 : incidencia * uForcaEmPe * (1.0 - comparar(paredePlano(p, usaW), uVies.x + uRecuo, 2.5, uParedePlano > 0.5 ? 0.0 : idQuadrado(p), true, paredeGrad(usaW)));
             } else if (rasteiro) {
                 escuro = forcaAltura * (1.0 - comparar(vec3(p.xy, piso + 0.004), uVies.x, 1.0, 0.0, false, vec2(0.0)));

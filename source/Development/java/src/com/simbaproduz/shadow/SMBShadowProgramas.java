@@ -55,6 +55,9 @@ final class SMBShadowProgramas {
     }
 
     Programa obter(String vert, String frag, String definicao) {
+        if ((RESOLVER.equals(frag) || GROSSO1.equals(frag)) && SMBShadowEstado.semGatherTeste()) {
+            definicao = (definicao + " SMB_SEM_GATHER").trim();
+        }
         String chave = vert + "|" + frag + "|" + definicao;
         Programa p = programas.get(chave);
         if (p == null) {
@@ -96,7 +99,22 @@ final class SMBShadowProgramas {
         programas.clear();
     }
 
+    private static String caminhoGather = "";
+
+    private static void avisarGather(String definicao) {
+        boolean temExtensao = org.lwjgl.opengl.GL.getCapabilities().GL_ARB_texture_gather;
+        String caminho = definicao.contains("SMB_SEM_GATHER") ? "reserva com 4 leituras (forcado pela chave de teste)"
+                : temExtensao ? "textureGather (GL_ARB_texture_gather)" : "reserva com 4 leituras (o driver nao anuncia GL_ARB_texture_gather)";
+        if (!caminho.equals(caminhoGather)) {
+            caminhoGather = caminho;
+            System.out.println("[SMB SHADOW] leitura do mapa de sombra: " + caminho);
+        }
+    }
+
     private Programa compilar(String vert, String frag, String definicao) {
+        if (RESOLVER.equals(frag)) {
+            avisarGather(definicao);
+        }
         int vs = unidade(GL20.GL_VERTEX_SHADER, ler(vert + ".vert"), vert);
         int fs = unidade(GL20.GL_FRAGMENT_SHADER, definir(ler(frag + ".frag"), definicao), frag);
         int programa = GL20.glCreateProgram();

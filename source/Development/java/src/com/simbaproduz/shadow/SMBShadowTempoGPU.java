@@ -5,7 +5,7 @@ import org.lwjgl.opengl.GL33;
 
 final class SMBShadowTempoGPU {
     private static final int QUADROS = 4;
-    private static final int PARTES = 8;
+    private static final int PARTES = 9;
     private final int[][] consultas = new int[QUADROS][PARTES];
     private final boolean[][] usadas = new boolean[QUADROS][PARTES];
     private int quadro;
@@ -27,7 +27,7 @@ final class SMBShadowTempoGPU {
             int id = consultas[quadro][p];
             if (GL15.glGetQueryObjecti(id, GL15.GL_QUERY_RESULT_AVAILABLE) != 0) {
                 long ns = GL33.glGetQueryObjecti64(id, GL15.GL_QUERY_RESULT);
-                SMBShadowMedidor.somar(p < 6 ? SMBShadowMedidor.GPU_ESTATICO + p : p == 6 ? SMBShadowMedidor.GPU_GROSSO : SMBShadowMedidor.GPU_LUZES, ns / 1000.0);
+                SMBShadowMedidor.somar(p < 6 ? SMBShadowMedidor.GPU_ESTATICO + p : p == 6 ? SMBShadowMedidor.GPU_GROSSO : p == 7 ? SMBShadowMedidor.GPU_LUZES : SMBShadowMedidor.GPU_MISTURA, ns / 1000.0);
                 if (p == 0 && ns > 2_000_000L) {
                     SMBShadowMedidor.fatiaAcima2ms();
                 }

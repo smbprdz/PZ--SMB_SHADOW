@@ -201,8 +201,15 @@
   "UI_SMB_SHADOW_Foto_TabelaCompartilhar": "แชร์ไฟล์ .cube แยกจากโปรไฟล์",
   "UI_SMB_SHADOW_Parou_Placa": "เงาของ SMB SHADOW หยุดทำงานในเซสชันนี้: การ์ดจอปฏิเสธขั้นตอนการวาดหนึ่งขั้น เกมยังเล่นต่อได้ตามปกติ เพียงแต่ไม่มีเงาของมอด",
   "UI_SMB_SHADOW_Parou_Interno": "เงาของ SMB SHADOW หยุดทำงานในเซสชันนี้เพราะข้อผิดพลาดภายในของมอด เกมยังเล่นต่อได้ตามปกติ เพียงแต่ไม่มีเงาของมอด",
-  "UI_SMB_SHADOW_Parou_Passos": "หากต้องการลองอีกครั้ง ให้ปิดเกมแล้วเปิดใหม่ หากเกิดขึ้นอีก ให้อัปเดตไดรเวอร์การ์ดจอ แล้วส่งไฟล์ console.txt ที่หน้าของมอด",
+  "UI_SMB_SHADOW_Parou_Passos": "หากต้องการลองอีกครั้ง ให้ปิดแล้วเปิดเกมใหม่ หากเกิดขึ้นอีก ให้อัปเดตไดรเวอร์การ์ดจอ เปิดทิกเก็ตที่ simbaproduz.com/ticket และส่งไฟล์ console.txt",
   "UI_SMB_SHADOW_Parou_Codigo": "รหัสสำหรับฝ่ายช่วยเหลือ: %1",
   "UI_SMB_SHADOW_Parou_Encaixe": "เงาของ SMB SHADOW หยุดทำงานในเซสชันนี้ เพราะส่วนหนึ่งของเกมที่มอดเปลี่ยนผ่าน ZombieBuddy ไม่ตอบสนอง ซึ่งมักเกิดหลังการอัปเดตเกมหรือ ZombieBuddy เกมยังเล่นต่อได้ตามปกติ เพียงแต่ไม่มีเงาของมอด",
-  "UI_SMB_SHADOW_Parou_Encaixe_Passos": "ตรวจดูว่ามีอัปเดตที่หน้าของมอดหรือไม่ หากใช้เวอร์ชันล่าสุดอยู่แล้ว ให้ส่งไฟล์ console.txt ที่หน้าของมอด"
+  "UI_SMB_SHADOW_Parou_Encaixe_Passos": "ตรวจดูว่ามีอัปเดตในหน้าของม็อดหรือไม่ หากคุณมีเวอร์ชันล่าสุดอยู่แล้ว ให้เปิดทิกเก็ตที่ simbaproduz.com/ticket และส่งไฟล์ console.txt",
+  "UI_SMB_SHADOW_Parou_Placa_Passos": "อัปเดตไดรเวอร์การ์ดจอแล้วเปิดเกมใหม่ หากยังเกิดขึ้นอยู่ ให้เปิดทิกเก็ตที่ simbaproduz.com/ticket และส่งไฟล์ console.txt",
+  "UI_SMB_SHADOW_Parou_OpenGL": "เงาของ SMB SHADOW ไม่สามารถทำงานบนคอมพิวเตอร์เครื่องนี้ได้: เกมใช้ OpenGL เวอร์ชันต่ำกว่า 3.3 แต่มอดต้องใช้เวอร์ชันนี้ บน Mac เกม Project Zomboid ทำงานบนเวอร์ชันนั้นเสมอ SMB SHADOW จึงใช้งานบน Mac ไม่ได้ เกมยังเล่นต่อได้ตามปกติ เพียงแต่ไม่มีเงาของมอด",
+  "UI_SMB_SHADOW_Parou_OpenGL_Passos": "หากคุณไม่ได้ใช้ Mac ให้เปิดทิกเก็ตที่ simbaproduz.com/ticket และส่งไฟล์ console.txt",
+  "UI_SMB_SHADOW_Parou_Recusa": "เงาของ SMB SHADOW หยุดทำงานในเซสชันนี้: เกมไม่ยอมให้ม็อดวาดนานกว่า 10 วินาทีติดต่อกัน เกมยังทำงานตามปกติ เพียงแต่ไม่มีเงาของม็อด",
+  "UI_SMB_SHADOW_Parou_Recusa_Passos": "สาเหตุอาจมาจากม็อดอื่นที่เปลี่ยนภาพหรือกล้อง ลองทดสอบโดยไม่มีม็อดนั้นแล้วเปิดเกมใหม่ หากยังเกิดขึ้นอยู่ ให้เปิดทิกเก็ตที่ simbaproduz.com/ticket และส่งไฟล์ console.txt",
+  "UI_SMB_SHADOW_Sem_Modulo": "เงาของ SMB SHADOW ไม่เปิดทำงาน: ส่วน Java ของม็อดไม่ได้โหลด SHADOW ต้องใช้ ZombieBuddy ที่ติดตั้งและเปิดใช้งานอยู่ พร้อมไฟล์ SMB_SHADOW.jar ที่อนุมัติไว้ในนั้น",
+  "UI_SMB_SHADOW_Sem_Modulo_Passos": "ตรวจสอบ ZombieBuddy ในรายการม็อด อนุมัติ SMB_SHADOW.jar เมื่อระบบถาม แล้วเปิดเกมใหม่"
 }

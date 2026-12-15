@@ -201,8 +201,15 @@
   "UI_SMB_SHADOW_Foto_TabelaCompartilhar": "Udostępnij plik .cube oddzielnie od profilu.",
   "UI_SMB_SHADOW_Parou_Placa": "Cienie SMB SHADOW zostały wyłączone na tę sesję: karta graficzna odrzuciła jeden z etapów rysowania. Gra działa normalnie, tylko bez cieni moda.",
   "UI_SMB_SHADOW_Parou_Interno": "Cienie SMB SHADOW zostały wyłączone na tę sesję z powodu wewnętrznego błędu moda. Gra działa normalnie, tylko bez cieni moda.",
-  "UI_SMB_SHADOW_Parou_Passos": "Aby spróbować ponownie, zamknij grę i uruchom ją jeszcze raz. Jeśli to się powtórzy, zaktualizuj sterownik karty graficznej i wyślij plik console.txt na stronie moda.",
+  "UI_SMB_SHADOW_Parou_Passos": "Aby spróbować ponownie, zamknij i uruchom grę jeszcze raz. Jeśli to się powtórzy, zaktualizuj sterownik karty graficznej, otwórz zgłoszenie na simbaproduz.com/ticket i wyślij plik console.txt.",
   "UI_SMB_SHADOW_Parou_Codigo": "Kod dla wsparcia: %1",
   "UI_SMB_SHADOW_Parou_Encaixe": "Cienie SMB SHADOW zostały wyłączone na tę sesję: część gry, którą mod zmienia przez ZombieBuddy, nie odpowiedziała, zwykle po aktualizacji gry lub ZombieBuddy. Gra działa normalnie, tylko bez cieni moda.",
-  "UI_SMB_SHADOW_Parou_Encaixe_Passos": "Sprawdź, czy na stronie moda jest aktualizacja. Jeśli masz już najnowszą wersję, wyślij plik console.txt na stronie moda."
+  "UI_SMB_SHADOW_Parou_Encaixe_Passos": "Sprawdź na stronie moda, czy jest aktualizacja. Jeśli masz już najnowszą wersję, otwórz zgłoszenie na simbaproduz.com/ticket i wyślij plik console.txt.",
+  "UI_SMB_SHADOW_Parou_Placa_Passos": "Zaktualizuj sterownik karty graficznej i uruchom grę ponownie. Jeśli to się powtarza, otwórz zgłoszenie na simbaproduz.com/ticket i wyślij plik console.txt.",
+  "UI_SMB_SHADOW_Parou_OpenGL": "Cienie SMB SHADOW nie mogą działać na tym komputerze: gra używa wersji OpenGL niższej niż 3.3, a mod jej potrzebuje. Na Macu Project Zomboid zawsze działa na tej wersji, więc SMB SHADOW nie działa na Macu. Gra działa normalnie, tylko bez cieni moda.",
+  "UI_SMB_SHADOW_Parou_OpenGL_Passos": "Jeśli nie używasz Maca, otwórz zgłoszenie na simbaproduz.com/ticket i wyślij plik console.txt.",
+  "UI_SMB_SHADOW_Parou_Recusa": "Cienie SMB SHADOW zatrzymały się w tej sesji: gra nie pozwoliła modowi rysować przez ponad 10 sekund z rzędu. Gra działa normalnie, tylko bez cieni moda.",
+  "UI_SMB_SHADOW_Parou_Recusa_Passos": "Może to wynikać z innego moda, który zmienia obraz lub kamerę. Przetestuj bez niego i uruchom grę ponownie. Jeśli to się powtarza, otwórz zgłoszenie na simbaproduz.com/ticket i wyślij plik console.txt.",
+  "UI_SMB_SHADOW_Sem_Modulo": "Cienie SMB SHADOW się nie włączyły: część Java moda nie została wczytana. SHADOW potrzebuje zainstalowanego i aktywnego ZombieBuddy z zatwierdzonym plikiem SMB_SHADOW.jar.",
+  "UI_SMB_SHADOW_Sem_Modulo_Passos": "Sprawdź ZombieBuddy na liście modów, zatwierdź SMB_SHADOW.jar, gdy o to zapyta, i uruchom grę ponownie."
 }

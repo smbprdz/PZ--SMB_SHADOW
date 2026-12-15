@@ -201,8 +201,15 @@
   "UI_SMB_SHADOW_Foto_TabelaCompartilhar": "A .cube fájlt a profiltól külön oszd meg.",
   "UI_SMB_SHADOW_Parou_Placa": "Az SMB SHADOW árnyékai leálltak erre a munkamenetre: a videokártya elutasította a rajzolás egyik lépését. A játék normálisan fut tovább, csak a mod árnyékai nélkül.",
   "UI_SMB_SHADOW_Parou_Interno": "Az SMB SHADOW árnyékai leálltak erre a munkamenetre a mod belső hibája miatt. A játék normálisan fut tovább, csak a mod árnyékai nélkül.",
-  "UI_SMB_SHADOW_Parou_Passos": "Az újrapróbáláshoz zárd be, majd indítsd újra a játékot. Ha ismét előfordul, frissítsd a videokártya illesztőprogramját, és küldd el a console.txt fájlt a mod oldalán.",
+  "UI_SMB_SHADOW_Parou_Passos": "Az újrapróbáláshoz zárd be, majd indítsd újra a játékot. Ha újra megtörténik, frissítsd a videokártya illesztőprogramját, nyiss jegyet a simbaproduz.com/ticket oldalon, és küldd el a console.txt fájlt.",
   "UI_SMB_SHADOW_Parou_Codigo": "Kód a támogatáshoz: %1",
   "UI_SMB_SHADOW_Parou_Encaixe": "Az SMB SHADOW árnyékai leálltak erre a munkamenetre: a játék egy része, amelyet a mod a ZombieBuddyn keresztül módosít, nem válaszolt, általában a játék vagy a ZombieBuddy frissítése után. A játék normálisan fut tovább, csak a mod árnyékai nélkül.",
-  "UI_SMB_SHADOW_Parou_Encaixe_Passos": "Nézd meg a mod oldalán, van-e frissítés. Ha már a legújabb verzió van meg, küldd el a console.txt fájlt a mod oldalán."
+  "UI_SMB_SHADOW_Parou_Encaixe_Passos": "Nézd meg a mod oldalán, van-e frissítés. Ha már a legújabb verzió van meg, nyiss jegyet a simbaproduz.com/ticket oldalon, és küldd el a console.txt fájlt.",
+  "UI_SMB_SHADOW_Parou_Placa_Passos": "Frissítsd a videokártya illesztőprogramját, és indítsd újra a játékot. Ha továbbra is előfordul, nyiss jegyet a simbaproduz.com/ticket oldalon, és küldd el a console.txt fájlt.",
+  "UI_SMB_SHADOW_Parou_OpenGL": "Az SMB SHADOW árnyékai nem tudnak futni ezen a számítógépen: a játék a 3.3-asnál régebbi OpenGL-verziót használ, a modnak pedig a 3.3 kell. Macen a Project Zomboid mindig ezen a verzión fut, ezért az SMB SHADOW Macen nem működik. A játék normálisan fut tovább, csak a mod árnyékai nélkül.",
+  "UI_SMB_SHADOW_Parou_OpenGL_Passos": "Ha nem Macet használsz, nyiss jegyet a simbaproduz.com/ticket oldalon, és küldd el a console.txt fájlt.",
+  "UI_SMB_SHADOW_Parou_Recusa": "Az SMB SHADOW árnyékai leálltak erre a munkamenetre: a játék több mint 10 másodpercig egyfolytában nem engedte rajzolni a modot. A játék rendben fut tovább, csak a mod árnyékai nélkül.",
+  "UI_SMB_SHADOW_Parou_Recusa_Passos": "Ezt okozhatja egy másik mod, amely a képet vagy a kamerát módosítja. Próbáld ki nélküle, és indítsd újra a játékot. Ha továbbra is előfordul, nyiss jegyet a simbaproduz.com/ticket oldalon, és küldd el a console.txt fájlt.",
+  "UI_SMB_SHADOW_Sem_Modulo": "Az SMB SHADOW árnyékai nem kapcsoltak be: a mod Java része nem töltődött be. A SHADOW-nak telepített és aktív ZombieBuddy kell, benne jóváhagyott SMB_SHADOW.jar fájllal.",
+  "UI_SMB_SHADOW_Sem_Modulo_Passos": "Ellenőrizd a ZombieBuddyt a modlistában, hagyd jóvá az SMB_SHADOW.jar fájlt, amikor rákérdez, és indítsd újra a játékot."
 }

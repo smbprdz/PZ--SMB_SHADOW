@@ -201,8 +201,15 @@
   "UI_SMB_SHADOW_Foto_TabelaCompartilhar": ".cube 파일은 프로필과 따로 공유하세요.",
   "UI_SMB_SHADOW_Parou_Placa": "이번 세션에서 SMB SHADOW 그림자가 멈췄습니다. 그래픽카드가 그리기 단계 중 하나를 거부했습니다. 게임은 평소처럼 계속되며, 모드의 그림자만 표시되지 않습니다.",
   "UI_SMB_SHADOW_Parou_Interno": "이번 세션에서 SMB SHADOW 그림자가 모드 내부 오류로 멈췄습니다. 게임은 평소처럼 계속되며, 모드의 그림자만 표시되지 않습니다.",
-  "UI_SMB_SHADOW_Parou_Passos": "다시 시도하려면 게임을 닫았다가 다시 실행하세요. 또 발생하면 그래픽카드 드라이버를 업데이트하고 모드 페이지에 console.txt 파일을 올려 주세요.",
+  "UI_SMB_SHADOW_Parou_Passos": "다시 시도하려면 게임을 닫았다가 다시 실행하세요. 다시 발생하면 그래픽 카드 드라이버를 업데이트하고, simbaproduz.com/ticket 에서 티켓을 열어 console.txt 파일을 보내 주세요.",
   "UI_SMB_SHADOW_Parou_Codigo": "지원용 코드: %1",
   "UI_SMB_SHADOW_Parou_Encaixe": "이번 세션에서 SMB SHADOW 그림자가 멈췄습니다. 모드가 ZombieBuddy를 통해 바꾸는 게임의 한 부분이 응답하지 않았습니다. 보통 게임이나 ZombieBuddy 업데이트 후에 생깁니다. 게임은 평소처럼 계속되며, 모드의 그림자만 표시되지 않습니다.",
-  "UI_SMB_SHADOW_Parou_Encaixe_Passos": "모드 페이지에서 업데이트가 있는지 확인하세요. 이미 최신 버전이라면 모드 페이지에 console.txt 파일을 올려 주세요."
+  "UI_SMB_SHADOW_Parou_Encaixe_Passos": "모드 페이지에서 업데이트가 있는지 확인하세요. 이미 최신 버전이라면 simbaproduz.com/ticket 에서 티켓을 열어 console.txt 파일을 보내 주세요.",
+  "UI_SMB_SHADOW_Parou_Placa_Passos": "그래픽 카드 드라이버를 업데이트하고 게임을 다시 실행하세요. 계속되면 simbaproduz.com/ticket 에서 티켓을 열어 console.txt 파일을 보내 주세요.",
+  "UI_SMB_SHADOW_Parou_OpenGL": "이 컴퓨터에서는 SMB SHADOW 그림자가 작동하지 않습니다. 게임이 OpenGL 3.3 미만 버전을 사용하고 있고, 모드에는 3.3 이상이 필요합니다. Mac에서는 Project Zomboid가 항상 그 버전으로 실행되므로 SMB SHADOW는 Mac에서 작동하지 않습니다. 게임은 평소처럼 계속되며, 모드의 그림자만 표시되지 않습니다.",
+  "UI_SMB_SHADOW_Parou_OpenGL_Passos": "Mac을 쓰고 있지 않다면 simbaproduz.com/ticket 에서 티켓을 열어 console.txt 파일을 보내 주세요.",
+  "UI_SMB_SHADOW_Parou_Recusa": "이번 세션에서 SMB SHADOW 그림자가 멈췄습니다: 게임이 10초 넘게 연속으로 모드가 그리지 못하게 했습니다. 게임은 정상적으로 계속되며, 모드의 그림자만 없습니다.",
+  "UI_SMB_SHADOW_Parou_Recusa_Passos": "화면이나 카메라를 바꾸는 다른 모드 때문일 수 있습니다. 그 모드 없이 테스트하고 게임을 다시 실행하세요. 계속되면 simbaproduz.com/ticket 에서 티켓을 열어 console.txt 파일을 보내 주세요.",
+  "UI_SMB_SHADOW_Sem_Modulo": "SMB SHADOW 그림자가 켜지지 않았습니다: 모드의 Java 부분이 로드되지 않았습니다. SHADOW에는 설치되어 활성화된 ZombieBuddy와, 그 안에서 승인된 SMB_SHADOW.jar 파일이 필요합니다.",
+  "UI_SMB_SHADOW_Sem_Modulo_Passos": "모드 목록에서 ZombieBuddy를 확인하고, 물어볼 때 SMB_SHADOW.jar를 승인한 뒤 게임을 다시 실행하세요."
 }

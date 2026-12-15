@@ -17,8 +17,9 @@ final class SMBShadowMedidor {
     static final int GPU_LUZES = 11;
     static final int LUZES_CPU = 12;
     static final int MAPA_CPU = 13;
+    static final int GPU_MISTURA = 14;
     private static final String[] NOMES = {"gancho", "coleta", "desenhador", "gpuEstatico", "gpuDinamico", "gpuCopia", "gpuResolver",
-        "gpuCopa", "gpuMascaraCorpos", "corposCpu", "gpuGrosso", "gpuLuzes", "luzesCpu", "mapaCpu"};
+        "gpuCopa", "gpuMascaraCorpos", "corposCpu", "gpuGrosso", "gpuLuzes", "luzesCpu", "mapaCpu", "gpuResolverMistura"};
     private static final int N = NOMES.length;
 
     private static volatile boolean ligado;

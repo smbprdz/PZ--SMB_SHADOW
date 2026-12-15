@@ -5,6 +5,7 @@ uniform float uLimiar;
 uniform int uModoVeu;
 uniform float uDensidadeCapim;
 uniform float uCorteTronco;
+uniform float uFiltro;
 
 in vec2 vUV;
 flat in float vId;
@@ -16,7 +17,15 @@ layout (location = 1) out vec4 idSaida;
 
 void main()
 {
-    if (texture(uCor, vUV).a < uLimiar || (vAlong < 0.0 && vLinha > uCorteTronco)) {
+    float alfa;
+    if (uFiltro > 0.5) {
+        vec2 dx = dFdx(vUV) * 0.25;
+        vec2 dy = dFdy(vUV) * 0.25;
+        alfa = 0.25 * (texture(uCor, vUV + dx + dy).a + texture(uCor, vUV + dx - dy).a + texture(uCor, vUV - dx + dy).a + texture(uCor, vUV - dx - dy).a);
+    } else {
+        alfa = texture(uCor, vUV).a;
+    }
+    if (alfa < uLimiar || (vAlong < 0.0 && vLinha > uCorteTronco)) {
         discard;
     }
     if (uModoVeu == 1) {

@@ -41,6 +41,16 @@ final class SMBShadowGL {
     private final SMBShadowTempoGPU tempo = new SMBShadowTempoGPU();
     private static final double RAMPA_DENTRO_S = 0.4;
     private static final int UNIDADE_DENTRO = 12;
+    private static final int UNIDADE_ANTERIOR = 13;
+    private static final double MISTURA_S = 0.45;
+    private static final double MISTURA_MIN_S = 0.06;
+    private long geracaoPendente = Long.MIN_VALUE;
+    private long ultimaTroca;
+    private double misturaDur = MISTURA_S;
+    private final SMBShadowAlvo anterior = new SMBShadowAlvo();
+    private long misturaInicio;
+    private boolean misturando;
+    private long misturas;
     private double rampaDentro;
     private long rampaNano;
     private boolean dentroAnterior;
@@ -53,6 +63,7 @@ final class SMBShadowGL {
     private static final int VARIANTE_LEVE = 16;
     private static final int VARIANTE_HELI = 32;
     private final SMBShadowProgramas.Programa[] variantes = new SMBShadowProgramas.Programa[64];
+    private boolean semGatherVisto;
     private int amostradorBruto;
     private int vboTela;
     private int fboCopia;
@@ -83,6 +94,14 @@ final class SMBShadowGL {
                 throw new IllegalStateException("requer_opengl_33");
             }
             conferido = true;
+        }
+        if (SMBShadowEstado.shaderTeste()) {
+            SMBShadowEstado.shaderTeste(false);
+            throw new IllegalStateException("shader_compile_SMB_SHADOW_Resolver:teste_forcado_pela_sonda");
+        }
+        if (semGatherVisto != SMBShadowEstado.semGatherTeste()) {
+            semGatherVisto = SMBShadowEstado.semGatherTeste();
+            java.util.Arrays.fill(variantes, null);
         }
         for (int i = 0; i < 8 && GL11.glGetError() != GL11.GL_NO_ERROR; i++) {
             SMBShadowEstado.errosAnteriores.incrementAndGet();
@@ -122,7 +141,9 @@ final class SMBShadowGL {
             if (querMapa) {
                 long t0 = System.nanoTime();
                 mapa.preparar(r, programas, medir ? tempo : null);
+                guardarAnterior();
                 copa.preparar(r, mapa, programas, medir ? tempo : null);
+                confirmarMistura();
                 if (medir) {
                     SMBShadowMedidor.somar(SMBShadowMedidor.MAPA_CPU, (System.nanoTime() - t0) / 1000.0);
                 }
@@ -207,15 +228,15 @@ final class SMBShadowGL {
             }
             if (resolver) {
                 if (medir) {
-                    tempo.abrir(3);
+                    tempo.abrir(misturando && SMBShadowEstado.misturaTempo() ? 8 : 3);
                 }
                 resolver(r, vista, estado);
                 if (medir) {
                     tempo.fechar();
                     SMBShadowMedidor.resolver(1, 2);
                     SMBShadowMedidor.vram(vram());
-                    SMBShadowMedidor.vramPartes(String.format(Locale.ROOT, "copia%.1f:mapaSol%.1f:copa%.1f:corpos%.1f:grosso%.1f:", copiaLargura * (long) copiaAltura * 4L / 1048576.0,
-                            mapa.vram() / 1048576.0, copa.vram() / 1048576.0, corpos.vram() / 1048576.0, grosso.vram() / 1048576.0) + luzes.vramTexto() + ":ceuSolto" + ceuSolto);
+                    SMBShadowMedidor.vramPartes(String.format(Locale.ROOT, "copia%.1f:mapaSol%.1f:anterior%.1f:misturas%d:copa%.1f:corpos%.1f:grosso%.1f:", copiaLargura * (long) copiaAltura * 4L / 1048576.0,
+                            mapa.vram() / 1048576.0, anterior.bytes() / 1048576.0, misturas, copa.vram() / 1048576.0, corpos.vram() / 1048576.0, grosso.vram() / 1048576.0) + luzes.vramTexto() + ":ceuSolto" + ceuSolto);
                 }
                 SMBShadowLeitura.ler(r, vista, idMundo);
             }
@@ -263,7 +284,62 @@ final class SMBShadowGL {
 
     private long vram() {
         long copia = (long) copiaLargura * copiaAltura * 4L;
-        return copia + mapa.vram() + copa.vram() + corpos.vram() + grosso.vram() + luzes.vram() + 4L * 12L;
+        return copia + mapa.vram() + copa.vram() + corpos.vram() + grosso.vram() + luzes.vram() + anterior.bytes() + 4L * 12L;
+    }
+
+    private void guardarAnterior() {
+        if (!SMBShadowEstado.misturaTempo()) {
+            if (anterior.fbo != 0) {
+                anterior.liberar();
+            }
+            misturando = false;
+            geracaoPendente = Long.MIN_VALUE;
+            return;
+        }
+        SMBShadowAlvo frenteMapa = mapa.frente();
+        SMBShadowAlvo copaAtual = copa.frente();
+        if (frenteMapa == null || copaAtual == null || copaAtual.fbo == 0 || geracaoPendente != Long.MIN_VALUE
+                || copaAtual.geracao == frenteMapa.geracao) {
+            return;
+        }
+        if (!anterior.mesmoTamanho(copaAtual)) {
+            anterior.criar(copaAtual.largura, copaAtual.altura, true);
+        }
+        anterior.copiarDe(copaAtual, true);
+        geracaoPendente = copaAtual.geracao;
+        misturando = false;
+    }
+
+    private void confirmarMistura() {
+        if (geracaoPendente == Long.MIN_VALUE) {
+            return;
+        }
+        SMBShadowAlvo copaAtual = copa.frente();
+        if (copaAtual == null || copaAtual.geracao == geracaoPendente) {
+            return;
+        }
+        geracaoPendente = Long.MIN_VALUE;
+        long agora = System.nanoTime();
+        double intervalo = ultimaTroca == 0L ? MISTURA_S : (agora - ultimaTroca) / 1.0e9;
+        ultimaTroca = agora;
+        misturaDur = Math.max(MISTURA_MIN_S, Math.min(MISTURA_S, 0.85 * intervalo));
+        misturaInicio = agora;
+        misturando = true;
+        misturas++;
+    }
+
+    private float pesoMistura() {
+        if (!misturando || anterior.fbo == 0 || !SMBShadowEstado.misturaTempo()) {
+            misturando = false;
+            return 1.0f;
+        }
+        double w = (System.nanoTime() - misturaInicio) / 1.0e9 / misturaDur;
+        if (w >= 1.0) {
+            misturando = false;
+            return 1.0f;
+        }
+        double s = w < 0.0 ? 0.0 : w;
+        return (float) (s * s * (3.0 - 2.0 * s));
     }
 
     private void prepararGrosso(SMBShadowRetrato r) {
@@ -639,7 +715,31 @@ final class SMBShadowGL {
         GL20.glUniform1i(p.local("uTemMapa"), tem ? 1 : 0);
         double sx = tem ? fonte.sx : r.sombraLeste;
         double sy = tem ? fonte.sy : r.sombraSul;
+        double sxc = r.sombraLesteC;
+        double syc = r.sombraSulC;
         GL20.glUniform2f(p.local("uSombra"), (float) sx, (float) sy);
+        GL20.glUniform2f(p.local("uSombraC"), (float) sxc, (float) syc);
+        GL20.glUniform1f(p.local("uRuidoChao"), SMBShadowEstado.solLiso() ? 1.0f : 0.0f);
+        float mistura = tem ? pesoMistura() : 1.0f;
+        GL20.glUniform1f(p.local("uMistura"), mistura);
+        GL20.glUniform1i(p.local("uMapaBrutoV"), UNIDADE_ANTERIOR);
+        GL20.glUniform1i(p.local("uIdMapaV"), UNIDADE_ANTERIOR + 1);
+        GL20.glUniform1i(p.local("uVeuMapaV"), UNIDADE_ANTERIOR + 2);
+        if (mistura < 0.999f) {
+            GL13.glActiveTexture(GL13.GL_TEXTURE0 + UNIDADE_ANTERIOR);
+            GL11.glBindTexture(GL11.GL_TEXTURE_2D, anterior.textura);
+            GL33.glBindSampler(UNIDADE_ANTERIOR, amostradorBruto);
+            GL13.glActiveTexture(GL13.GL_TEXTURE0 + UNIDADE_ANTERIOR + 1);
+            GL11.glBindTexture(GL11.GL_TEXTURE_2D, anterior.id);
+            GL13.glActiveTexture(GL13.GL_TEXTURE0 + UNIDADE_ANTERIOR + 2);
+            GL11.glBindTexture(GL11.GL_TEXTURE_2D, anterior.veu);
+            GL13.glActiveTexture(GL13.GL_TEXTURE0);
+            GL20.glUniform4f(p.local("uMapaGeoV"), (float) (anterior.u0 - (r.origemX() - r.origemY())),
+                    (float) (anterior.v0 - (r.origemX() + r.origemY())), (float) (1.0 / anterior.wu), (float) (1.0 / anterior.wv));
+            GL20.glUniform2f(p.local("uMapaZV"), (float) anterior.zMax, (float) (1.0 / (anterior.zMax - anterior.zMin)));
+            GL20.glUniform2f(p.local("uSombraV"), (float) anterior.sx, (float) anterior.sy);
+            GL20.glUniform2f(p.local("uTamMapaV"), anterior.largura, anterior.altura);
+        }
         if (tem) {
             GL20.glUniform4f(p.local("uMapaGeo"), (float) (fonte.u0 - (r.origemX() - r.origemY())),
                     (float) (fonte.v0 - (r.origemX() + r.origemY())), (float) (1.0 / fonte.wu), (float) (1.0 / fonte.wv));
@@ -657,13 +757,13 @@ final class SMBShadowGL {
             GL20.glUniform2f(p.local("uVies"), 0.012f, (float) (0.012 + 1.15 * alcance / inclinacao));
         }
         double aberturaCeu = r.ehLua ? SMBShadowEstado.penumbra() * SMBShadowEstado.luaPenumbra() : SMBShadowEstado.penumbra();
-        double lx = -sx;
-        double ly = -sy;
+        double lx = -sxc;
+        double ly = -syc;
         double lz = SMBShadowConta.ANDAR;
         double n = Math.sqrt(lx * lx + ly * ly + lz * lz);
         GL20.glUniform3f(p.local("uLuz"), (float) (lx / n), (float) (ly / n), (float) (lz / n));
         double comprimento = Math.hypot(sx, sy);
-        double elevacao = Math.toDegrees(Math.atan2(lz, Math.max(1e-6, comprimento)));
+        double elevacao = Math.toDegrees(Math.atan2(lz, Math.max(1e-6, Math.hypot(sxc, syc))));
         double t = Math.max(0.0, Math.min(1.0, (elevacao - SMBShadowEstado.elevacaoBaixa())
                 / Math.max(1.0, SMBShadowEstado.elevacaoAlta() - SMBShadowEstado.elevacaoBaixa())));
         double suave = t * t * (3.0 - 2.0 * t);
@@ -687,7 +787,7 @@ final class SMBShadowGL {
                 (float) SMBShadowEstado.pontaLonge(), (float) (0.6 * SMBShadowEstado.pontaLonge()));
         GL20.glUniform2f(p.local("uTamMapa"), (float) (tem ? fonte.largura : 1), (float) (tem ? fonte.altura : 1));
         GL20.glUniform1i(p.local("uReceber"), r.receber);
-        GL20.glUniform1f(p.local("uRecuo"), (float) (r.recuo / Math.sqrt(sx * sx + sy * sy + lz * lz)));
+        GL20.glUniform1f(p.local("uRecuo"), (float) (r.recuo / Math.sqrt(sxc * sxc + syc * syc + lz * lz)));
         GL20.glUniform4f(p.local("uRasteiro"), (float) SMBShadowEstado.rasteiroCheio(), (float) SMBShadowEstado.rasteiroEmPe(),
                 (float) SMBShadowEstado.rasteiroTeto(), SMBShadowEstado.rasteiro() ? 1f : 0f);
         GL20.glUniform2f(p.local("uFino"), (float) SMBShadowEstado.finoDe(), (float) SMBShadowEstado.finoAte());
@@ -729,6 +829,12 @@ final class SMBShadowGL {
         GL11.glDrawArrays(GL11.GL_TRIANGLES, 0, 6);
         GL20.glDisableVertexAttribArray(0);
         GL33.glBindSampler(3, 0);
+        GL33.glBindSampler(UNIDADE_ANTERIOR, 0);
+        for (int u = UNIDADE_ANTERIOR; u < UNIDADE_ANTERIOR + 3; u++) {
+            GL13.glActiveTexture(GL13.GL_TEXTURE0 + u);
+            GL11.glBindTexture(GL11.GL_TEXTURE_2D, 0);
+        }
+        GL13.glActiveTexture(GL13.GL_TEXTURE0);
         if (comLuzes) {
             luzes.desligarTexturas();
         }
@@ -763,6 +869,9 @@ final class SMBShadowGL {
     }
 
     void liberar() {
+        anterior.liberar();
+        misturando = false;
+        geracaoPendente = Long.MIN_VALUE;
         luzes.liberar();
         comLuzes = false;
         mascaraCorpos = false;

@@ -201,8 +201,15 @@
   "UI_SMB_SHADOW_Foto_TabelaCompartilhar": "Deel het .cube-bestand los van het profiel.",
   "UI_SMB_SHADOW_Parou_Placa": "De schaduwen van SMB SHADOW zijn voor deze sessie gestopt: de videokaart weigerde een van de tekenstappen. Het spel draait gewoon door, alleen zonder de schaduwen van de mod.",
   "UI_SMB_SHADOW_Parou_Interno": "De schaduwen van SMB SHADOW zijn voor deze sessie gestopt door een interne fout in de mod. Het spel draait gewoon door, alleen zonder de schaduwen van de mod.",
-  "UI_SMB_SHADOW_Parou_Passos": "Sluit het spel en start het opnieuw om het nog eens te proberen. Gebeurt het weer, werk dan het stuurprogramma van de videokaart bij en plaats het bestand console.txt op de pagina van de mod.",
+  "UI_SMB_SHADOW_Parou_Passos": "Sluit het spel en start het opnieuw om het nog eens te proberen. Gebeurt het weer, werk dan het stuurprogramma van de videokaart bij, open een ticket op simbaproduz.com/ticket en stuur het bestand console.txt.",
   "UI_SMB_SHADOW_Parou_Codigo": "Code voor ondersteuning: %1",
   "UI_SMB_SHADOW_Parou_Encaixe": "De schaduwen van SMB SHADOW zijn voor deze sessie gestopt: een deel van het spel dat de mod via ZombieBuddy aanpast, reageerde niet, meestal na een update van het spel of van ZombieBuddy. Het spel draait gewoon door, alleen zonder de schaduwen van de mod.",
-  "UI_SMB_SHADOW_Parou_Encaixe_Passos": "Kijk op de pagina van de mod of er een update is. Heb je al de nieuwste versie, plaats dan het bestand console.txt op de pagina van de mod."
+  "UI_SMB_SHADOW_Parou_Encaixe_Passos": "Kijk op de pagina van de mod of er een update is. Heb je al de nieuwste versie, open dan een ticket op simbaproduz.com/ticket en stuur het bestand console.txt.",
+  "UI_SMB_SHADOW_Parou_Placa_Passos": "Werk het stuurprogramma van de videokaart bij en start het spel opnieuw. Blijft het gebeuren, open dan een ticket op simbaproduz.com/ticket en stuur het bestand console.txt.",
+  "UI_SMB_SHADOW_Parou_OpenGL": "De schaduwen van SMB SHADOW kunnen niet draaien op deze computer: het spel gebruikt een OpenGL-versie lager dan 3.3, en de mod heeft die nodig. Op Mac draait Project Zomboid altijd op die versie, dus SMB SHADOW werkt niet op Mac. Het spel draait gewoon door, alleen zonder de schaduwen van de mod.",
+  "UI_SMB_SHADOW_Parou_OpenGL_Passos": "Zit je niet op een Mac, open dan een ticket op simbaproduz.com/ticket en stuur het bestand console.txt.",
+  "UI_SMB_SHADOW_Parou_Recusa": "De schaduwen van SMB SHADOW zijn voor deze sessie gestopt: het spel liet de mod meer dan 10 seconden achter elkaar niet tekenen. Het spel draait gewoon door, alleen zonder de schaduwen van de mod.",
+  "UI_SMB_SHADOW_Parou_Recusa_Passos": "Dit kan komen door een andere mod die het beeld of de camera verandert. Test zonder die mod en start het spel opnieuw. Blijft het gebeuren, open dan een ticket op simbaproduz.com/ticket en stuur het bestand console.txt.",
+  "UI_SMB_SHADOW_Sem_Modulo": "De schaduwen van SMB SHADOW zijn niet aangegaan: het Java-deel van de mod is niet geladen. SHADOW heeft ZombieBuddy nodig, geïnstalleerd en actief, met het bestand SMB_SHADOW.jar daarin goedgekeurd.",
+  "UI_SMB_SHADOW_Sem_Modulo_Passos": "Controleer ZombieBuddy in de modlijst, keur SMB_SHADOW.jar goed als erom gevraagd wordt en start het spel opnieuw."
 }

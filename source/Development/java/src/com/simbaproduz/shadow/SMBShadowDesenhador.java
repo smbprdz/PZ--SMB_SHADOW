@@ -80,8 +80,10 @@ final class SMBShadowDesenhador extends TextureDraw.GenericDrawer {
         boolean medir = SMBShadowMedidor.ligado();
         long inicio = medir ? System.nanoTime() : 0L;
         try {
-            String resultado = SMBShadowGL.instancia().desenhar(r);
-            if (!"desenhado".equals(resultado) && !"sem_luz".equals(resultado)) {
+            String resultado = SMBShadowEstado.recusaTeste() ? "teste_forcado" : SMBShadowGL.instancia().desenhar(r);
+            if ("desenhado".equals(resultado) || "sem_luz".equals(resultado)) {
+                SMBShadowEstado.desenhou();
+            } else {
                 SMBShadowEstado.recusar(resultado);
                 if (r.nRegistros > 0) {
                     SMBShadowLuzes.reenviar();

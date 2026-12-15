@@ -223,6 +223,7 @@ public final class SMBShadowGancho {
         r.modo = SMBShadowEstado.modo();
         r.medir = false;
         r.zoom = Core.getInstance().getZoom(jogador);
+        r.zoomRegiao = zoomRegiao(jogador, r.zoom);
         r.offX = IsoCamera.getOffX(jogador);
         r.offY = IsoCamera.getOffY(jogador);
         r.camX = IsoCamera.frameState.camCharacterX;
@@ -252,7 +253,7 @@ public final class SMBShadowGancho {
         dentro(r, jogador);
         boolean modoSombra = SMBShadowEstado.comSombra(r.modo);
         boolean sombra = modoSombra && r.luzAtiva != 0;
-        fadeMancha = sombra ? (float) SMBShadowConta.suave(0.05, 0.35, r.forca) : 0.0f;
+        fadeMancha = !sombra ? 0.0f : (float) (r.ehLua || !SMBShadowEstado.solLiso() ? SMBShadowConta.suave(0.05, 0.35, r.forca) : SMBShadowConta.suave(0.0, 0.8, r.forca));
         SMBShadowHeli.preencher(r, sombra);
         r.luzesSombra = SMBShadowEstado.luzesSombra();
         r.pesoLuzes = 1.0 - SMBShadowConta.suave(0.0, SMBShadowEstado.luzesSolMax(), r.fonteForcaSol);
@@ -293,6 +294,14 @@ public final class SMBShadowGancho {
             r.cena = SMBShadowMundo.atualizar(r);
         }
         return true;
+    }
+
+    private static double zoomRegiao(int jogador, double zoom) {
+        if (!SMBShadowEstado.solLiso()) {
+            return zoom;
+        }
+        float alvo = Core.getInstance().offscreenBuffer.getTargetZoom(jogador);
+        return alvo > zoom && alvo < 64.0f ? alvo : zoom;
     }
 
     private static void dentro(SMBShadowRetrato r, int jogador) {

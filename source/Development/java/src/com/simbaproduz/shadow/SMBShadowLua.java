@@ -172,6 +172,12 @@ public final class SMBShadowLua {
                 case "copaumalvo" -> SMBShadowEstado.copaUmAlvo(Boolean.parseBoolean(valor));
                 case "arvorepe" -> SMBShadowEstado.arvorePe(Boolean.parseBoolean(valor));
                 case "solestavel" -> SMBShadowEstado.solEstavel(Boolean.parseBoolean(valor));
+                case "solliso" -> SMBShadowEstado.solLiso(Boolean.parseBoolean(valor));
+                case "mistura" -> SMBShadowEstado.misturaTempo(Boolean.parseBoolean(valor));
+                case "testegather" -> SMBShadowEstado.semGatherTeste(Boolean.parseBoolean(valor));
+                case "testerecusa" -> SMBShadowEstado.recusaTeste(Boolean.parseBoolean(valor));
+                case "testeshader" -> SMBShadowEstado.shaderTeste(Boolean.parseBoolean(valor));
+                case "zerarfalha" -> SMBShadowEstado.zerarFalha();
                 case "leituratela" -> SMBShadowEstado.leituraTela(Boolean.parseBoolean(valor));
                 case "penumbraleve" -> SMBShadowEstado.penumbraLeve(Boolean.parseBoolean(valor));
                 case "recorte" -> SMBShadowEstado.recorte(Boolean.parseBoolean(valor));
@@ -253,6 +259,15 @@ public final class SMBShadowLua {
     public String smbShadowLuzesDiag(double x, double y, double z, double raio) {
         try {
             return SMBShadowLuzes.diagnostico((int) Math.floor(x), (int) Math.floor(y), (int) Math.floor(z), (int) Math.max(1, Math.min(30, raio)));
+        } catch (RuntimeException erro) {
+            return "erro:" + erro.getClass().getSimpleName();
+        }
+    }
+
+    @LuaMethod(name = "smbShadowSemSombra", global = true)
+    public String smbShadowSemSombra(String prefixos) {
+        try {
+            return SMBShadowMundo.semSombra(prefixos);
         } catch (RuntimeException erro) {
             return "erro:" + erro.getClass().getSimpleName();
         }

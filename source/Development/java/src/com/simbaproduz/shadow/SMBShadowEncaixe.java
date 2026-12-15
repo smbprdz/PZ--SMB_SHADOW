@@ -43,6 +43,7 @@ public final class SMBShadowEncaixe {
         "fim", "mancha", "nivel", "niveis", "luz", "centro"};
     static final int[] EXIGIDOS = {AGUA, CORPOS, JOGADOR, MOVENDO, SOMBRA_PERSONAGEM, FIM, MANCHA, LUZ, CENTRO};
     private static final int SEM_TICK = Integer.MIN_VALUE;
+    private static final int VISTO_PODERIA = 4;
     private static final long[] CONTAS = new long[NOMES.length];
     private static final ThreadLocal<int[]> MARCA = ThreadLocal.withInitial(() -> new int[1]);
     private static volatile Field tick;
@@ -51,6 +52,7 @@ public final class SMBShadowEncaixe {
     private static volatile Field vertices;
     private static volatile Field quantas;
     private static volatile Field lista;
+    private static volatile Field visao;
     private static int quadroInicial = -1;
     private static boolean pendente = true;
     private static volatile String conferencia = "esperando";
@@ -150,8 +152,10 @@ public final class SMBShadowEncaixe {
             if (campo.getInt(luz) == antes) {
                 return;
             }
+            Field olhar = visao;
+            boolean visivel = olhar == null || (olhar.getByte(luz) & VISTO_PODERIA) != 0;
             SMBShadowLuzes.smbQuadrado((IsoGridSquare) quadrado.get(luz), jogadorDaLuz.getInt(luz), (int[]) vertices.get(luz),
-                    quantas.getInt(luz), (IsoGridSquare.ResultLight[]) lista.get(luz));
+                    quantas.getInt(luz), (IsoGridSquare.ResultLight[]) lista.get(luz), visivel);
         } catch (ReflectiveOperationException | RuntimeException erro) {
             pararLuz(erro);
         }
@@ -225,6 +229,11 @@ public final class SMBShadowEncaixe {
             quantas = n;
             lista = l;
             tick = t;
+            try {
+                visao = campo(luz, "vis", byte.class);
+            } catch (ReflectiveOperationException | RuntimeException erro) {
+                visao = null;
+            }
         } catch (ReflectiveOperationException | RuntimeException | LinkageError erro) {
             falta.append("campo_luz:").append(erro.getClass().getSimpleName()).append(':').append(erro.getMessage()).append(' ');
         }

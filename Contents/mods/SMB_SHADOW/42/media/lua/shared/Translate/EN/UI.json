@@ -201,8 +201,15 @@
   "UI_SMB_SHADOW_Foto_TabelaCompartilhar": "Share the .cube file separately from the profile.",
   "UI_SMB_SHADOW_Parou_Placa": "SMB SHADOW shadows stopped for this session: the graphics card refused one of the drawing steps. The game keeps running normally, only without the mod's shadows.",
   "UI_SMB_SHADOW_Parou_Interno": "SMB SHADOW shadows stopped for this session because of an internal error in the mod. The game keeps running normally, only without the mod's shadows.",
-  "UI_SMB_SHADOW_Parou_Passos": "To try again, close and reopen the game. If it happens again, update your graphics card driver and post the console.txt file on the mod's page.",
+  "UI_SMB_SHADOW_Parou_Passos": "To try again, close and reopen the game. If it happens again, update your graphics card driver, open a ticket at simbaproduz.com/ticket and send the console.txt file.",
   "UI_SMB_SHADOW_Parou_Codigo": "Code for support: %1",
   "UI_SMB_SHADOW_Parou_Encaixe": "SMB SHADOW shadows stopped for this session: a part of the game that the mod changes through ZombieBuddy did not respond, usually after a game or ZombieBuddy update. The game keeps running normally, only without the mod's shadows.",
-  "UI_SMB_SHADOW_Parou_Encaixe_Passos": "Check the mod's page for an update. If you already have the latest version, post the console.txt file on the mod's page."
+  "UI_SMB_SHADOW_Parou_Encaixe_Passos": "Check the mod's page for an update. If you already have the latest version, open a ticket at simbaproduz.com/ticket and send the console.txt file.",
+  "UI_SMB_SHADOW_Parou_Placa_Passos": "Update your graphics card driver and reopen the game. If it keeps happening, open a ticket at simbaproduz.com/ticket and send the console.txt file.",
+  "UI_SMB_SHADOW_Parou_OpenGL": "SMB SHADOW shadows can't run on this computer: the game is using an OpenGL version below 3.3, and the mod needs it. On Mac, Project Zomboid always runs on that version, so SMB SHADOW doesn't work on Mac. The game keeps running normally, only without the mod's shadows.",
+  "UI_SMB_SHADOW_Parou_OpenGL_Passos": "If you're not on a Mac, open a ticket at simbaproduz.com/ticket and send the console.txt file.",
+  "UI_SMB_SHADOW_Parou_Recusa": "SMB SHADOW shadows stopped for this session: the game did not let the mod draw for more than 10 seconds in a row. The game keeps running normally, only without the mod's shadows.",
+  "UI_SMB_SHADOW_Parou_Recusa_Passos": "This can come from another mod that changes the image or the camera. Test without it and reopen the game. If it keeps happening, open a ticket at simbaproduz.com/ticket and send the console.txt file.",
+  "UI_SMB_SHADOW_Sem_Modulo": "SMB SHADOW shadows did not turn on: the Java part of the mod did not load. SHADOW needs ZombieBuddy installed and active, with the SMB_SHADOW.jar file approved in it.",
+  "UI_SMB_SHADOW_Sem_Modulo_Passos": "Check ZombieBuddy in the mod list, approve SMB_SHADOW.jar when it asks and reopen the game."
 }

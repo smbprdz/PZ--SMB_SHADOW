@@ -402,6 +402,15 @@ final class SMBShadowCorpos {
         return nUsados;
     }
 
+    private static final java.util.Set<String> MALHAS_AVISADAS = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    private static void avisarMalha(String onde, RuntimeException falha) {
+        String motivo = onde + ":" + falha.getClass().getSimpleName();
+        if (MALHAS_AVISADAS.add(motivo)) {
+            System.out.println("[SMB SHADOW] sombra de um corpo ou veiculo pulada (" + motivo + "): " + falha.getMessage());
+        }
+    }
+
     void abrirCamada(SMBShadowRetrato r, SMBShadowAlvo fonte, long trocasFonte) {
         if (alvo.fbo == 0 || alvo.largura != fonte.largura || alvo.altura != fonte.altura) {
             alvo.criar(fonte.largura, fonte.altura, false);
@@ -836,6 +845,7 @@ final class SMBShadowCorpos {
                 pronto = true;
             } catch (RuntimeException falha) {
                 falhasMalha++;
+                avisarMalha("inicio_do_desenho", falha);
                 pronto = false;
             }
             GL13.glActiveTexture(GL13.GL_TEXTURE0);
@@ -870,6 +880,7 @@ final class SMBShadowCorpos {
                     vb.PushDrawCall();
                 } catch (RuntimeException falha) {
                     falhasMalha++;
+                    avisarMalha("chamada_de_desenho", falha);
                 }
             }
         }

@@ -54,6 +54,19 @@ final class SMBShadowLuzesGL {
     private final float[] ambInt = {0.1f, 0.1f, 0.1f};
     private boolean temAmbExt;
     private boolean temAmbInt;
+    static final double AMBIENTE_TAU_S = 0.3;
+    static final int AMBIENTE_AMOSTRAS = 4;
+    static final double AMBIENTE_ESPERA_S = 1.0;
+    private final int[] histExt = new int[256];
+    private final int[] histInt = new int[256];
+    private final float[] somaExt = new float[256 * 3];
+    private final float[] somaInt = new float[256 * 3];
+    private int nAmbExt;
+    private int nAmbInt;
+    private int ambOcultas;
+    private int ambUsadasExt;
+    private long ambNsExt;
+    private long ambNsInt;
 
     private final int[] vagaChave = new int[VAGAS];
     private final int[] vagaLuz = new int[VAGAS];
@@ -120,8 +133,8 @@ final class SMBShadowLuzesGL {
 
     String texto() {
         StringBuilder s = new StringBuilder(256);
-        s.append(String.format(Locale.ROOT, "vagas%d:ativas%d:trocas%d:registros%d:linhas%d:paradasRefeitas%d:estaticoRefeito%d:ambExt%.3f,%.3f,%.3f:ambInt%.3f,%.3f,%.3f:res%d", nVagas, nAtivas, trocas,
-                registrosAplicados, linhasSubidas, paradasRefeitas, estatico.refeitas(), ambExt[0], ambExt[1], ambExt[2], ambInt[0], ambInt[1], ambInt[2], resolucao));
+        s.append(String.format(Locale.ROOT, "vagas%d:ativas%d:trocas%d:registros%d:linhas%d:paradasRefeitas%d:estaticoRefeito%d:ambExt%.3f,%.3f,%.3f:ambInt%.3f,%.3f,%.3f:ambAmostras%d:ambOcultas%d:res%d", nVagas, nAtivas, trocas,
+                registrosAplicados, linhasSubidas, paradasRefeitas, estatico.refeitas(), ambExt[0], ambExt[1], ambExt[2], ambInt[0], ambInt[1], ambInt[2], ambUsadasExt, ambOcultas, resolucao));
         for (int a = 0; a < nAtivas; a++) {
             int o = a * 4;
             s.append(String.format(Locale.ROOT, ":v%d_%.2f_%.2f_h%.2f_r%.1f_c%.2f,%.2f,%.2f_cone%.2f_cod%d,%d_peso%.2f_corpos%d_objetos%d_k%.3f_n%d_corte%d_ex%d", a, pos[o], pos[o + 1], pos[o + 2],
@@ -159,35 +172,41 @@ final class SMBShadowLuzesGL {
             quadA.put(off + 1, (byte) ((a >>> 8) & 255));
             quadA.put(off + 2, (byte) ((a >>> 16) & 255));
             quadA.put(off + 3, (byte) flags);
-            quadB.putInt(off, b);
+            quadB.putInt(off, cont == 1 ? 0 : b);
             linhaSuja[linha] = true;
             int c0 = b & 255;
             if (cont == 2 && c0 != 0 && (b >>> 8) == 0 && codLuz[c0] >= 0) {
                 calibrar(r, codLuz[c0], c0, idx, a, ext, cx, cy, queda);
             }
             if (cont == 1) {
-                float[] alvo = ext == 1 ? ambExt : ambInt;
-                boolean tem = ext == 1 ? temAmbExt : temAmbInt;
-                float rr = (a & 255) / 255.0f;
-                float gg = ((a >>> 8) & 255) / 255.0f;
-                float bb = ((a >>> 16) & 255) / 255.0f;
-                if (!tem) {
-                    alvo[0] = rr;
-                    alvo[1] = gg;
-                    alvo[2] = bb;
+                if (b != 0) {
+                    ambOcultas++;
                 } else {
-                    alvo[0] += (rr - alvo[0]) * 0.05f;
-                    alvo[1] += (gg - alvo[1]) * 0.05f;
-                    alvo[2] += (bb - alvo[2]) * 0.05f;
-                }
-                if (ext == 1) {
-                    temAmbExt = true;
-                } else {
-                    temAmbInt = true;
+                    amostrarAmbiente(ext == 1, a);
                 }
             }
         }
         registrosAplicados += r.nRegistros;
+        long agoraNs = System.nanoTime();
+        if (ambNsExt == 0L) {
+            ambNsExt = agoraNs;
+        }
+        if (ambNsInt == 0L) {
+            ambNsInt = agoraNs;
+        }
+        double dtExt = (agoraNs - ambNsExt) / 1.0e9;
+        double dtInt = (agoraNs - ambNsInt) / 1.0e9;
+        if (fecharAmbiente(histExt, somaExt, nAmbExt, ambExt, temAmbExt, dtExt)) {
+            ambUsadasExt = nAmbExt;
+            temAmbExt = true;
+            nAmbExt = 0;
+            ambNsExt = agoraNs;
+        }
+        if (fecharAmbiente(histInt, somaInt, nAmbInt, ambInt, temAmbInt, dtInt)) {
+            temAmbInt = true;
+            nAmbInt = 0;
+            ambNsInt = agoraNs;
+        }
         for (int i = 0; i < r.nLuzes; i++) {
             int o = i * SMBShadowLuzes.LUZ_FLOATS;
             codLuz[((int) l[o + 11]) & 255] = -1;
@@ -205,6 +224,58 @@ final class SMBShadowLuzesGL {
             ambInt[2] = ambExt[2] * 0.6f;
         }
         subirLinhas();
+    }
+
+    private void amostrarAmbiente(boolean ext, int a) {
+        int rr = a & 255;
+        int gg = (a >>> 8) & 255;
+        int bb = (a >>> 16) & 255;
+        int luma = Math.min(255, (int) (0.2126 * rr + 0.7152 * gg + 0.0722 * bb + 0.5));
+        int[] hist = ext ? histExt : histInt;
+        float[] soma = ext ? somaExt : somaInt;
+        hist[luma]++;
+        soma[luma * 3] += rr / 255.0f;
+        soma[luma * 3 + 1] += gg / 255.0f;
+        soma[luma * 3 + 2] += bb / 255.0f;
+        if (ext) {
+            nAmbExt++;
+        } else {
+            nAmbInt++;
+        }
+    }
+
+    static boolean fecharAmbiente(int[] hist, float[] soma, int n, float[] alvo, boolean tem, double dt) {
+        if (n <= 0 || (n < AMBIENTE_AMOSTRAS && dt < AMBIENTE_ESPERA_S)) {
+            return false;
+        }
+        int meio = (n + 1) / 2;
+        int conta = 0;
+        int mediana = 0;
+        for (int i = 0; i < 256; i++) {
+            conta += hist[i];
+            if (conta >= meio) {
+                mediana = i;
+                break;
+            }
+        }
+        float k = 1.0f / hist[mediana];
+        float rr = soma[mediana * 3] * k;
+        float gg = soma[mediana * 3 + 1] * k;
+        float bb = soma[mediana * 3 + 2] * k;
+        java.util.Arrays.fill(hist, 0);
+        java.util.Arrays.fill(soma, 0.0f);
+        if (!tem) {
+            alvo[0] = rr;
+            alvo[1] = gg;
+            alvo[2] = bb;
+            return true;
+        }
+        double peso = Math.min(1.0, n / (double) AMBIENTE_AMOSTRAS);
+        float f = (float) (peso * (1.0 - Math.exp(-Math.min(dt, AMBIENTE_ESPERA_S) / AMBIENTE_TAU_S)));
+        alvo[0] += (rr - alvo[0]) * f;
+        alvo[1] += (gg - alvo[1]) * f;
+        alvo[2] += (bb - alvo[2]) * f;
+        return true;
     }
 
     private void calibrar(SMBShadowRetrato r, int i, int cod, int idx, int a, int ext, int cx, int cy, double queda) {
@@ -786,6 +857,14 @@ final class SMBShadowLuzesGL {
         }
         temAmbExt = false;
         temAmbInt = false;
+        java.util.Arrays.fill(histExt, 0);
+        java.util.Arrays.fill(histInt, 0);
+        java.util.Arrays.fill(somaExt, 0.0f);
+        java.util.Arrays.fill(somaInt, 0.0f);
+        nAmbExt = 0;
+        nAmbInt = 0;
+        ambNsExt = 0L;
+        ambNsInt = 0L;
         java.util.Arrays.fill(kCod, 0f);
         java.util.Arrays.fill(nCal, 0);
         nVagas = 0;

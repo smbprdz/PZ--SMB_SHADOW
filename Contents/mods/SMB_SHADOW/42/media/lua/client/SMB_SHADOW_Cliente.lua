@@ -19,7 +19,10 @@ local SMB_SHADOW_AVISADO = false -- uma linha de diagnostico por entrada no mund
 local SMB_SHADOW_RECUSOU = false -- uma linha por entrada no mundo quando o modulo recusa uma chave
 local SMB_SHADOW_PARADA_ESPERA = 120 -- ticks entre duas consultas se as sombras pararam
 local SMB_SHADOW_PARADA_CONTA = 0 -- ticks ate a proxima consulta
-local SMB_SHADOW_PARADA_LARGURA = 560 -- largura do aviso de parada na tela
+local SMB_SHADOW_PARADA_LARGURA = 450 -- largura do aviso, a do aviso vanilla do save (MainScreen.displayCheckSavefileModal); o texto quebra em linhas
+local SMB_SHADOW_PARADA_ALTURA = 120 -- altura inicial do aviso, a do mesmo aviso vanilla; a janela cresce pelo texto e fica no meio da tela
+local SMB_SHADOW_PARADA_MARGEM = 40 -- folga do aviso ate as bordas da tela
+SMBShadowAviso = SMBShadowAviso or {} -- avisos do SHADOW, chamaveis pela sonda de prova
 
 local function smbShadowValor(id, padrao)
     if SMB_SHADOW_OPCOES == nil then
@@ -105,8 +108,11 @@ local function smbShadowEsperar()
         Events.OnTick.Remove(smbShadowEsperar)
     elseif SMB_SHADOW_TENTATIVAS == 0 and not SMB_SHADOW_AVISADO then
         SMB_SHADOW_AVISADO = true
-        print("[SMB SHADOW] modulo Java indisponivel; confira o ZombieBuddy e a aprovacao do jar do SMB SHADOW")
         Events.OnTick.Remove(smbShadowEsperar)
+        local mostrado, erro = pcall(SMBShadowAviso.smbSemModulo)
+        if not mostrado then
+            print("[SMB SHADOW] aviso de modulo ausente falhou: " .. tostring(erro))
+        end
     end
 end
 
@@ -115,38 +121,58 @@ local function smbShadowParadaTexto(registro)
     local tipo = corte and string.sub(registro, 1, corte - 1) or "interno"
     local motivo = corte and string.sub(registro, corte + 1) or registro
     motivo = string.gsub(motivo, "[<>]", "")
-    local causa = tipo == "placa" and "UI_SMB_SHADOW_Parou_Placa" or "UI_SMB_SHADOW_Parou_Interno"
+    local mostrado = string.gsub(string.gsub(motivo, ":", ": "), "(%S%S%S%S%S%S%S%S%S%S%S%S%S%S%S%S%S%S%S%S)", "%1 ")
+    local causa = "UI_SMB_SHADOW_Parou_Interno"
     local passos = "UI_SMB_SHADOW_Parou_Passos"
+    if string.find(motivo, "requer_opengl_33", 1, true) ~= nil then
+        causa = "UI_SMB_SHADOW_Parou_OpenGL"
+        passos = "UI_SMB_SHADOW_Parou_OpenGL_Passos"
+    elseif tipo == "placa" then
+        causa = "UI_SMB_SHADOW_Parou_Placa"
+        passos = "UI_SMB_SHADOW_Parou_Placa_Passos"
+    end
+    if tipo == "recusa" then
+        causa = "UI_SMB_SHADOW_Parou_Recusa"
+        passos = "UI_SMB_SHADOW_Parou_Recusa_Passos"
+    end
     if string.find(motivo, "^encaixe") ~= nil then
         causa = "UI_SMB_SHADOW_Parou_Encaixe"
         passos = "UI_SMB_SHADOW_Parou_Encaixe_Passos"
     end
-    return " <SIZE:medium> " .. getText("UI_SMB_SHADOW_Nome") .. " <LINE> <SIZE:small> <LINE> " .. getText(causa)
+    return getText("UI_SMB_SHADOW_Nome") .. " <LINE> <LINE> " .. getText(causa)
         .. " <LINE> <LINE> " .. getText(passos)
-        .. " <LINE> <LINE> " .. getText("UI_SMB_SHADOW_Parou_Codigo", motivo), tipo, motivo
+        .. " <LINE> <LINE> " .. getText("UI_SMB_SHADOW_Parou_Codigo", mostrado), tipo, motivo
+end
+
+local function smbShadowJanela(texto)
+    if ISModalRichText == nil then
+        return
+    end
+    local largura = math.min(SMB_SHADOW_PARADA_LARGURA, getCore():getScreenWidth() - SMB_SHADOW_PARADA_MARGEM)
+    local aviso = ISModalRichText:new(getCore():getScreenWidth() / 2 - largura / 2, getCore():getScreenHeight() / 2 - SMB_SHADOW_PARADA_ALTURA / 2,
+        largura, SMB_SHADOW_PARADA_ALTURA, texto, false)
+    aviso:initialise()
+    aviso:addToUIManager()
+    aviso:setAlwaysOnTop(true)
+    if JoypadState.players[1] then
+        JoypadState.players[1].focus = aviso
+    end
 end
 
 local function smbShadowAvisarParada(registro)
     local texto, tipo, motivo = smbShadowParadaTexto(registro)
     print("[SMB SHADOW] aviso na tela: as sombras pararam nesta sessao (" .. tipo .. ") " .. motivo)
-    if ISModalRichText == nil then
-        return
-    end
-    local largura = SMB_SHADOW_PARADA_LARGURA
-    local aviso = ISModalRichText:new(getCore():getScreenWidth() / 2 - largura / 2, getCore():getScreenHeight() / 2 - 150,
-        largura, 300, texto, false, nil, nil, 0)
-    aviso:initialise()
-    aviso.alwaysOnTop = true
-    aviso.chatText:paginate()
-    aviso:setHeightToContents()
-    aviso:ignoreHeightChange()
-    aviso:setY(getCore():getScreenHeight() / 2 - aviso:getHeight() / 2)
-    aviso:setVisible(true)
-    aviso:addToUIManager()
-    if JoypadState.players[1] then
-        JoypadState.players[1].focus = aviso
-    end
+    smbShadowJanela(texto)
 end
+
+local function smbShadowAvisarSemModulo()
+    print("[SMB SHADOW] aviso na tela: modulo Java indisponivel; confira o ZombieBuddy e a aprovacao do jar do SMB SHADOW")
+    smbShadowJanela(getText("UI_SMB_SHADOW_Nome") .. " <LINE> <LINE> " .. getText("UI_SMB_SHADOW_Sem_Modulo")
+        .. " <LINE> <LINE> " .. getText("UI_SMB_SHADOW_Sem_Modulo_Passos"))
+end
+
+SMBShadowAviso.smbParada = smbShadowAvisarParada
+SMBShadowAviso.smbSemModulo = smbShadowAvisarSemModulo
 
 local function smbShadowVigiarParada()
     SMB_SHADOW_PARADA_CONTA = SMB_SHADOW_PARADA_CONTA - 1

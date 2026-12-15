@@ -6,6 +6,7 @@ final class SMBShadowRetrato {
     int modo;
     boolean medir;
     double zoom;
+    double zoomRegiao;
     double offX;
     double offY;
     int cwx;
@@ -23,6 +24,8 @@ final class SMBShadowRetrato {
     int luzAtiva;
     double sombraLeste;
     double sombraSul;
+    double sombraLesteC;
+    double sombraSulC;
     double forca;
     double intensidade;
     double forcaEmPe;

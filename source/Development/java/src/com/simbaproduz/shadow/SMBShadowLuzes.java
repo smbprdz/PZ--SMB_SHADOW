@@ -31,6 +31,7 @@ public final class SMBShadowLuzes {
     static final int LUZ_FLOATS = 20;
     static final int MAX_LUZES = 64;
     static final int REG_INTS = 3;
+    static final int NAO_VISTO = 1;
     static final int MAX_REGISTROS = 16384;
     static final int LADO = 256;
     static final int NIVEIS = 8;
@@ -126,20 +127,20 @@ public final class SMBShadowLuzes {
         armado = valor;
     }
 
-    public static void smbQuadrado(IsoGridSquare sq, int jogador, int[] vertices, int n, IsoGridSquare.ResultLight[] lista) {
+    public static void smbQuadrado(IsoGridSquare sq, int jogador, int[] vertices, int n, IsoGridSquare.ResultLight[] lista, boolean visivel) {
         if (!armado || jogador != 0 || sq == null || vertices == null || vertices.length == 0) {
             return;
         }
         boolean medir = SMBShadowMedidor.ligado();
         long t0 = medir ? System.nanoTime() : 0L;
         chamadas.increment();
-        registrar(sq, vertices[0], n, lista, null);
+        registrar(sq, vertices[0], n, lista, null, visivel);
         if (medir) {
             nanosGancho += System.nanoTime() - t0;
         }
     }
 
-    private static void registrar(IsoGridSquare sq, int vertice, int n, IsoGridSquare.ResultLight[] lista, IsoGridSquare.ILighting li) {
+    private static void registrar(IsoGridSquare sq, int vertice, int n, IsoGridSquare.ResultLight[] lista, IsoGridSquare.ILighting li, boolean visivel) {
         int x = sq.x;
         int y = sq.y;
         int z = sq.z;
@@ -178,14 +179,18 @@ public final class SMBShadowLuzes {
             }
             k++;
         }
-        gravarCelula(x, y, z, vertice, ext, k, outras, id0, id1, id2, id3);
+        gravarCelula(x, y, z, vertice, ext, k, outras, id0, id1, id2, id3, visivel);
     }
 
     static void gravarCelula(int x, int y, int z, int vertice, boolean ext, int k, boolean outras, int id0, int id1, int id2, int id3) {
+        gravarCelula(x, y, z, vertice, ext, k, outras, id0, id1, id2, id3, true);
+    }
+
+    static void gravarCelula(int x, int y, int z, int vertice, boolean ext, int k, boolean outras, int id0, int id1, int id2, int id3, boolean visivel) {
         int idx = ((z & 7) << 16) | ((y & 255) << 8) | (x & 255);
         int cont = outras ? 6 : k;
         int a = (vertice & 0xFFFFFF) | (((cont + 1) & 7) << 24) | ((ext ? 1 : 0) << 27) | (((x >> 8) & 3) << 28) | (((y >> 8) & 3) << 30);
-        int bb = 0;
+        int bb = cont == 0 && !visivel ? NAO_VISTO : 0;
         if (k > 0) {
             bb = codigo(id0);
         }
@@ -488,7 +493,7 @@ public final class SMBShadowLuzes {
                 if (li != null) {
                     li.lightInfo();
                     if (!visto(idx, varX, varY)) {
-                        registrar(sq, li.lightverts(0), li.resultLightCount(), null, li);
+                        registrar(sq, li.lightverts(0), li.resultLightCount(), null, li, li.bCouldSee());
                         varridos++;
                     }
                     lidos++;

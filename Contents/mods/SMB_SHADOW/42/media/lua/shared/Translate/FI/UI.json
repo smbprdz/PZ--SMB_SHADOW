@@ -201,8 +201,15 @@
   "UI_SMB_SHADOW_Foto_TabelaCompartilhar": "Jaa .cube-tiedosto erillään profiilista.",
   "UI_SMB_SHADOW_Parou_Placa": "SMB SHADOW -modin varjot pysähtyivät tämän istunnon ajaksi: näytönohjain hylkäsi yhden piirtovaiheista. Peli jatkuu normaalisti, mutta ilman modin varjoja.",
   "UI_SMB_SHADOW_Parou_Interno": "SMB SHADOW -modin varjot pysähtyivät tämän istunnon ajaksi modin sisäisen virheen vuoksi. Peli jatkuu normaalisti, mutta ilman modin varjoja.",
-  "UI_SMB_SHADOW_Parou_Passos": "Yritä uudelleen sulkemalla peli ja käynnistämällä se uudestaan. Jos sama toistuu, päivitä näytönohjaimen ajuri ja lähetä console.txt-tiedosto modin sivulle.",
+  "UI_SMB_SHADOW_Parou_Passos": "Yritä uudelleen sulkemalla peli ja käynnistämällä se uudestaan. Jos sama toistuu, päivitä näytönohjaimen ajuri, avaa tiketti osoitteessa simbaproduz.com/ticket ja lähetä console.txt-tiedosto.",
   "UI_SMB_SHADOW_Parou_Codigo": "Tukikoodi: %1",
   "UI_SMB_SHADOW_Parou_Encaixe": "SMB SHADOW -modin varjot pysähtyivät tämän istunnon ajaksi: osa pelistä, jota modi muuttaa ZombieBuddyn kautta, ei vastannut, yleensä pelin tai ZombieBuddyn päivityksen jälkeen. Peli jatkuu normaalisti, mutta ilman modin varjoja.",
-  "UI_SMB_SHADOW_Parou_Encaixe_Passos": "Tarkista modin sivulta, onko päivitystä saatavilla. Jos sinulla on jo uusin versio, lähetä console.txt-tiedosto modin sivulle."
+  "UI_SMB_SHADOW_Parou_Encaixe_Passos": "Tarkista modin sivulta, onko päivitystä saatavilla. Jos sinulla on jo uusin versio, avaa tiketti osoitteessa simbaproduz.com/ticket ja lähetä console.txt-tiedosto.",
+  "UI_SMB_SHADOW_Parou_Placa_Passos": "Päivitä näytönohjaimen ajuri ja käynnistä peli uudelleen. Jos ongelma jatkuu, avaa tiketti osoitteessa simbaproduz.com/ticket ja lähetä console.txt-tiedosto.",
+  "UI_SMB_SHADOW_Parou_OpenGL": "SMB SHADOW -modin varjot eivät voi toimia tällä tietokoneella: peli käyttää OpenGL-versiota, joka on alle 3.3, ja modi vaatii version 3.3. Macilla Project Zomboid toimii aina tällä versiolla, joten SMB SHADOW ei toimi Macilla. Peli jatkuu normaalisti, mutta ilman modin varjoja.",
+  "UI_SMB_SHADOW_Parou_OpenGL_Passos": "Jos et käytä Macia, avaa tiketti osoitteessa simbaproduz.com/ticket ja lähetä console.txt-tiedosto.",
+  "UI_SMB_SHADOW_Parou_Recusa": "SMB SHADOW -modin varjot pysähtyivät tämän istunnon ajaksi: peli ei antanut modin piirtää yli 10 sekuntiin putkeen. Peli jatkuu normaalisti, mutta ilman modin varjoja.",
+  "UI_SMB_SHADOW_Parou_Recusa_Passos": "Tämä voi johtua toisesta modista, joka muuttaa kuvaa tai kameraa. Kokeile ilman sitä ja käynnistä peli uudelleen. Jos ongelma jatkuu, avaa tiketti osoitteessa simbaproduz.com/ticket ja lähetä console.txt-tiedosto.",
+  "UI_SMB_SHADOW_Sem_Modulo": "SMB SHADOW -modin varjot eivät käynnistyneet: modin Java-osa ei latautunut. SHADOW tarvitsee asennetun ja käytössä olevan ZombieBuddyn, jossa SMB_SHADOW.jar-tiedosto on hyväksytty.",
+  "UI_SMB_SHADOW_Sem_Modulo_Passos": "Tarkista ZombieBuddy modilistasta, hyväksy SMB_SHADOW.jar, kun sitä kysytään, ja käynnistä peli uudelleen."
 }

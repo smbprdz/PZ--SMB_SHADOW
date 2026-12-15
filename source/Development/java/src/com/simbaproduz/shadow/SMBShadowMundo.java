@@ -172,6 +172,7 @@ final class SMBShadowMundo {
         h = (h ^ r.cwx) * 1099511628211L;
         h = (h ^ r.cwy) * 1099511628211L;
         h = (h ^ Double.doubleToLongBits(r.zoom)) * 1099511628211L;
+        h = (h ^ Double.doubleToLongBits(r.zoomRegiao)) * 1099511628211L;
         h = (h ^ r.telaLargura) * 1099511628211L;
         h = (h ^ r.telaAltura) * 1099511628211L;
         h = (h ^ Double.doubleToLongBits(r.sombraLeste)) * 1099511628211L;
@@ -189,11 +190,14 @@ final class SMBShadowMundo {
         double y1 = -Double.MAX_VALUE;
         int zLo = r.nivelMin;
         int zHi = r.nivelMax;
+        double zr = Math.max(r.zoom, r.zoomRegiao);
+        double ox = r.offX + r.telaLargura * (r.zoom - zr) * 0.5;
+        double oy = r.offY + r.telaAltura * (r.zoom - zr) * 0.5;
         for (int i = 0; i < 4; i++) {
             double tx = (i & 1) == 0 ? 0.0 : r.telaLargura;
             double ty = (i & 2) == 0 ? 0.0 : r.telaAltura;
-            double d1 = (tx * r.zoom + r.offX) / 64.0;
-            double d2 = (ty * r.zoom + r.offY) / 32.0;
+            double d1 = (tx * zr + ox) / 64.0;
+            double d2 = (ty * zr + oy) / 32.0;
             for (int k = 0; k < 2; k++) {
                 double z = k == 0 ? zLo : zHi + 1;
                 double a = d2 + 6.0 * z;
@@ -632,6 +636,41 @@ final class SMBShadowMundo {
                 it.remove();
             }
         }
+    }
+
+    static String semSombra(String prefixos) {
+        String[] lista = prefixos == null || prefixos.isBlank() ? new String[0] : prefixos.split(",");
+        java.util.TreeMap<String, Integer> familias = new java.util.TreeMap<>();
+        int vistos = 0;
+        int semForma = 0;
+        for (IsoSprite sp : zombie.iso.sprite.IsoSpriteManager.instance.namedMap.values()) {
+            String nome = sp == null ? null : sp.getName();
+            PropertyContainer p = sp == null ? null : sp.getProperties();
+            if (nome == null || p == null || (lista.length > 0 && !comeca(nome, lista))) {
+                continue;
+            }
+            vistos++;
+            boolean vegetal = sp.isBush || p.has(IsoFlagType.vegitation) || p.has(IsoFlagType.canBeRemoved) || vegetacao(sp)
+                    || (sp.attachedFloor && !cerca(sp, p));
+            boolean piso = p.has(IsoFlagType.solidfloor) || p.has(IsoFlagType.FloorOverlay) || sp.renderLayer == 1;
+            boolean plano = sp.cutN || sp.cutW || p.has(IsoFlagType.windowN) || p.has(IsoFlagType.windowW) || p.has(IsoFlagType.doorN)
+                    || p.has(IsoFlagType.doorW) || (cerca(sp, p) && (p.has(IsoFlagType.HoppableN) || p.has(IsoFlagType.HoppableW)
+                    || p.has(IsoFlagType.TallHoppableN) || p.has(IsoFlagType.TallHoppableW)));
+            boolean relevo = sp.depthTexture != null && !sp.depthTexture.isEmpty();
+            if (vegetal || piso || plano || relevo) {
+                continue;
+            }
+            semForma++;
+            int corte = nome.lastIndexOf('_');
+            String familia = corte > 0 ? nome.substring(0, corte) : nome;
+            familias.merge(familia, 1, Integer::sum);
+        }
+        StringBuilder s = new StringBuilder(4096);
+        s.append("vistos=").append(vistos).append(";semForma=").append(semForma).append(";familias=").append(familias.size());
+        for (java.util.Map.Entry<String, Integer> e : familias.entrySet()) {
+            s.append(';').append(e.getKey()).append('=').append(e.getValue());
+        }
+        return s.toString();
     }
 
     static String objetoEm(int x, int y, int z) {
