@@ -11,6 +11,7 @@ local EXEMPLOS = { -- chaves fixas e ajustes de partida
     {id = "dourado", texto = "PerfilDourado", dados = "exposure=0.1\ncontrast=0.1\ntemperature=0.3\nvibrance=0.15\nvignette=0.18\n"},
     {id = "noite", texto = "PerfilNoite", dados = "exposure=0.2\nshadows=0.3\nblacks=-0.1\ntemperature=-0.12\nvignette=0.3\ngrain=0.08\n"}
 }
+local SMB_SHADOW_RESERVADOS = {CON = true, PRN = true, AUX = true, NUL = true, COM1 = true, COM2 = true, COM3 = true, COM4 = true, COM5 = true, COM6 = true, COM7 = true, COM8 = true, COM9 = true, LPT1 = true, LPT2 = true, LPT3 = true, LPT4 = true, LPT5 = true, LPT6 = true, LPT7 = true, LPT8 = true, LPT9 = true} -- nomes que o ModStorage da 42.23 recusa com erro (FileName.RESERVED_NAMES, a parte antes do primeiro ponto em maiusculas)
 
 SMBShadowFotoPerfis = { exemplos = EXEMPLOS }
 
@@ -66,7 +67,7 @@ end
 
 local function smbNomeValido(nome)
     return type(nome) == "string" and #nome <= 32 and string.match(nome, "^[A-Za-z0-9][A-Za-z0-9 _-]*$")
-        and not string.match(nome, " $")
+        and not string.match(nome, " $") and not SMB_SHADOW_RESERVADOS[string.upper(string.match(nome, "^[^.]*"))]
 end
 
 local function smbCaminho(nome)

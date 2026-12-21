@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version" src="https://img.shields.io/badge/version-0.4.3-ff1b8d">
+  <img alt="Version" src="https://img.shields.io/badge/version-0.4.4-ff1b8d">
   <img alt="Game" src="https://img.shields.io/badge/Project%20Zomboid-42.22.2%20%7C%2042.23-3a3a3a">
   <img alt="Requires" src="https://img.shields.io/badge/requires-ZombieBuddy%202.3.4%2B-6a5acd">
   <img alt="License" src="https://img.shields.io/badge/license-GPL--3.0-2fb4ff">

@@ -22,6 +22,8 @@ local SMB_SHADOW_PARADA_CONTA = 0 -- ticks ate a proxima consulta
 local SMB_SHADOW_PARADA_LARGURA = 450 -- largura do aviso, a do aviso vanilla do save (MainScreen.displayCheckSavefileModal); o texto quebra em linhas
 local SMB_SHADOW_PARADA_ALTURA = 120 -- altura inicial do aviso, a do mesmo aviso vanilla; a janela cresce pelo texto e fica no meio da tela
 local SMB_SHADOW_PARADA_MARGEM = 40 -- folga do aviso ate as bordas da tela
+local SMB_SHADOW_CODIGO_QUEBRA = " <LINE> " -- quebra de linha do ISRichTextPanel vanilla entre os pedacos de um trecho do codigo maior que a linha; nao acrescenta letra ao codigo
+local SMB_SHADOW_CODIGO_SO_SINAL = 3.5 -- nivel do corte que deixaria a linha so com sinais: depois dos cortes naturais (1 a 3), antes de partir um nome (4 e 5)
 SMBShadowAviso = SMBShadowAviso or {} -- avisos do SHADOW, chamaveis pela sonda de prova
 
 local function smbShadowValor(id, padrao)
@@ -116,12 +118,104 @@ local function smbShadowEsperar()
     end
 end
 
+local function smbShadowCodigoSinal(c)
+    return c ~= nil and ((c >= 33 and c <= 47) or (c >= 58 and c <= 64) or (c >= 91 and c <= 96) or (c >= 123 and c <= 126))
+end
+
+local function smbShadowCodigoClasse(c)
+    if c == nil then
+        return nil
+    elseif c >= 97 and c <= 122 then
+        return "minuscula"
+    elseif c >= 65 and c <= 90 then
+        return "maiuscula"
+    elseif c >= 48 and c <= 57 then
+        return "digito"
+    end
+    return nil
+end
+
+local function smbShadowCodigoNivel(trecho, i)
+    local a, b = string.byte(trecho, i), string.byte(trecho, i + 1)
+    if a == 58 then
+        return 1
+    elseif smbShadowCodigoSinal(a) then
+        return 2
+    elseif smbShadowCodigoSinal(b) then
+        return 3
+    end
+    local ca, cb, cc = smbShadowCodigoClasse(a), smbShadowCodigoClasse(b), smbShadowCodigoClasse(string.byte(trecho, i + 2))
+    if (ca == "minuscula" and cb == "maiuscula") or (ca == "maiuscula" and cb == "maiuscula" and cc == "minuscula")
+        or (ca ~= nil and cb ~= nil and (ca == "digito") ~= (cb == "digito")) then
+        return 4
+    elseif a >= 55296 and a <= 56319 then
+        return nil
+    end
+    return 5
+end
+
+local function smbShadowCodigoCorte(trecho, fonte, largura)
+    local cabe = 0
+    for i = 1, string.len(trecho) - 1 do
+        if getTextManager():MeasureStringX(fonte, string.sub(trecho, 1, i)) > largura then
+            break
+        end
+        cabe = i
+    end
+    local corte, melhor, temLetra = 0, 6, false
+    for i = 1, cabe do
+        local nivel = smbShadowCodigoNivel(trecho, i)
+        temLetra = temLetra or not smbShadowCodigoSinal(string.byte(trecho, i))
+        if nivel ~= nil and not temLetra then
+            nivel = math.max(nivel, SMB_SHADOW_CODIGO_SO_SINAL)
+        end
+        if nivel ~= nil and nivel <= melhor then
+            corte, melhor = i, nivel
+        end
+    end
+    if corte == 0 then
+        corte = smbShadowCodigoNivel(trecho, 1) == nil and 2 or 1
+    end
+    return corte
+end
+
+local function smbShadowCodigoPalavra(palavra, fonte, largura)
+    local pedacos = {}
+    local resto = palavra
+    while resto ~= "" and getTextManager():MeasureStringX(fonte, resto) > largura do
+        local corte = smbShadowCodigoCorte(resto, fonte, largura)
+        table.insert(pedacos, string.sub(resto, 1, corte))
+        resto = string.sub(resto, corte + 1)
+    end
+    if resto ~= "" then
+        table.insert(pedacos, resto)
+    end
+    return table.concat(pedacos, SMB_SHADOW_CODIGO_QUEBRA)
+end
+
+local function smbShadowCodigoQuebrado(codigo, painel)
+    local fonte = painel.defaultFont
+    local largura = painel.maxLineWidth or (painel.width - painel.marginRight - painel.marginLeft)
+    local partes = {}
+    local inicio = 1
+    while true do
+        local a, b = string.find(codigo, "[^ \n]+", inicio)
+        if a == nil then
+            table.insert(partes, string.sub(codigo, inicio))
+            break
+        end
+        table.insert(partes, string.sub(codigo, inicio, a - 1))
+        table.insert(partes, smbShadowCodigoPalavra(string.sub(codigo, a, b), fonte, largura))
+        inicio = b + 1
+    end
+    return table.concat(partes)
+end
+
 local function smbShadowParadaTexto(registro)
     local corte = string.find(registro, "|", 1, true)
     local tipo = corte and string.sub(registro, 1, corte - 1) or "interno"
     local motivo = corte and string.sub(registro, corte + 1) or registro
     motivo = string.gsub(motivo, "[<>]", "")
-    local mostrado = string.gsub(string.gsub(motivo, ":", ": "), "(%S%S%S%S%S%S%S%S%S%S%S%S%S%S%S%S%S%S%S%S)", "%1 ")
     local causa = "UI_SMB_SHADOW_Parou_Interno"
     local passos = "UI_SMB_SHADOW_Parou_Passos"
     if string.find(motivo, "requer_opengl_33", 1, true) ~= nil then
@@ -140,11 +234,10 @@ local function smbShadowParadaTexto(registro)
         passos = "UI_SMB_SHADOW_Parou_Encaixe_Passos"
     end
     return getText("UI_SMB_SHADOW_Nome") .. " <LINE> <LINE> " .. getText(causa)
-        .. " <LINE> <LINE> " .. getText(passos)
-        .. " <LINE> <LINE> " .. getText("UI_SMB_SHADOW_Parou_Codigo", mostrado), tipo, motivo
+        .. " <LINE> <LINE> " .. getText(passos), tipo, motivo
 end
 
-local function smbShadowJanela(texto)
+local function smbShadowJanela(texto, codigo)
     if ISModalRichText == nil then
         return
     end
@@ -152,6 +245,11 @@ local function smbShadowJanela(texto)
     local aviso = ISModalRichText:new(getCore():getScreenWidth() / 2 - largura / 2, getCore():getScreenHeight() / 2 - SMB_SHADOW_PARADA_ALTURA / 2,
         largura, SMB_SHADOW_PARADA_ALTURA, texto, false)
     aviso:initialise()
+    if codigo ~= nil then
+        aviso.text = texto .. " <LINE> <LINE> " .. getText("UI_SMB_SHADOW_Parou_Codigo", smbShadowCodigoQuebrado(codigo, aviso.chatText))
+        aviso.chatText.text = aviso.text
+        aviso.chatText:paginate()
+    end
     aviso:addToUIManager()
     aviso:setAlwaysOnTop(true)
     if JoypadState.players[1] then
@@ -162,7 +260,7 @@ end
 local function smbShadowAvisarParada(registro)
     local texto, tipo, motivo = smbShadowParadaTexto(registro)
     print("[SMB SHADOW] aviso na tela: as sombras pararam nesta sessao (" .. tipo .. ") " .. motivo)
-    smbShadowJanela(texto)
+    smbShadowJanela(texto, motivo)
 end
 
 local function smbShadowAvisarSemModulo()
