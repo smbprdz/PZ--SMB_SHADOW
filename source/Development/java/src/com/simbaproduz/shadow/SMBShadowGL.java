@@ -3,6 +3,7 @@ package com.simbaproduz.shadow;
 import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
 import java.util.Locale;
+import java.util.concurrent.locks.LockSupport;
 import org.lwjgl.opengl.GL;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
@@ -18,6 +19,7 @@ import org.lwjgl.system.MemoryStack;
 import zombie.core.Core;
 import zombie.core.SpriteRenderer;
 import zombie.core.opengl.GLStateRenderThread;
+import zombie.core.opengl.RenderThread;
 import zombie.core.textures.TextureFBO;
 
 final class SMBShadowGL {
@@ -63,6 +65,19 @@ final class SMBShadowGL {
     private static final int VARIANTE_LEVE = 16;
     private static final int VARIANTE_HELI = 32;
     private final SMBShadowProgramas.Programa[] variantes = new SMBShadowProgramas.Programa[64];
+    static final int UNICO = VARIANTE_LUZES | VARIANTE_DENTRO | VARIANTE_HELI;
+    static final int BASE = 0;
+    static final int SO_DENTRO = VARIANTE_DENTRO;
+    static final int[] VARIANTES_DA_CARGA = {BASE, SO_DENTRO, UNICO};
+    static final String[][] PROGRAMAS_DA_CARGA = {
+        {SMBShadowProgramas.TELA, SMBShadowProgramas.GROSSO1}, {SMBShadowProgramas.TELA, SMBShadowProgramas.GROSSO2},
+        {SMBShadowProgramas.ARVORE, SMBShadowProgramas.ARVORE}, {SMBShadowProgramas.CORPO, SMBShadowProgramas.CORPO},
+        {SMBShadowProgramas.CORPO_FIXO, SMBShadowProgramas.CORPO}, {SMBShadowProgramas.CORPO_BLOCO, SMBShadowProgramas.CORPO},
+        {SMBShadowProgramas.MASCARA, SMBShadowProgramas.MASCARA}, {SMBShadowProgramas.PLANO, SMBShadowProgramas.PLANO},
+        {SMBShadowProgramas.RELEVO, SMBShadowProgramas.RELEVO}};
+    static final int PASSOS_DA_CARGA = VARIANTES_DA_CARGA.length + PROGRAMAS_DA_CARGA.length + 1;
+    private static final long ESPERA_SOLO_NS = 30_000_000_000L;
+    private static final long ESPERA_MULTIPLAYER_NS = 20_000_000_000L;
     private boolean semGatherVisto;
     private int amostradorBruto;
     private int vboTela;
@@ -86,6 +101,86 @@ final class SMBShadowGL {
 
     static SMBShadowGL instancia() {
         return INSTANCIA;
+    }
+
+    static int bits(int modo, int receber, boolean leve, boolean luzes, boolean dentro, boolean heli) {
+        if (modo == SMBShadowEstado.MODO_CAMINHO) {
+            return VARIANTE_CAMINHO;
+        }
+        boolean depuracao = receber == 2 || modo == SMBShadowEstado.MODO_GRADE || modo == SMBShadowEstado.MODO_PROFUNDIDADE
+                || modo == SMBShadowEstado.MODO_MAPA || modo == SMBShadowEstado.MODO_MASCARA;
+        int detalhe = depuracao ? VARIANTE_DEPURACAO : leve ? VARIANTE_LEVE : 0;
+        return (luzes ? VARIANTE_LUZES : 0) | (dentro ? VARIANTE_DENTRO : 0) | detalhe | (heli ? VARIANTE_HELI : 0);
+    }
+
+    static int programaDe(int bits) {
+        return bits == BASE || bits == SO_DENTRO ? bits : (bits & ~UNICO) == 0 ? UNICO : bits;
+    }
+
+    static void desligarNoUnico(SMBShadowProgramas.Programa p, boolean luzes, boolean dentro, boolean heli) {
+        if (!luzes) {
+            GL20.glUniform1i(p.local("uNLuzes"), 0);
+            GL20.glUniform1i(p.local("uLuzMapas"), 8);
+            GL20.glUniform1i(p.local("uLuzBruto"), 9);
+            GL20.glUniform1i(p.local("uQuadLuz"), 10);
+            GL20.glUniform1i(p.local("uQuadCod"), 11);
+        }
+        if (!dentro) {
+            GL20.glUniform4f(p.local("uDentro"), 0f, 0f, 0f, 0f);
+            GL20.glUniform1i(p.local("uDentroMascara"), UNIDADE_DENTRO);
+        }
+        if (!heli) {
+            GL20.glUniform4f(p.local("uHeliPos"), 0f, 0f, -1.0e30f, 0f);
+        }
+    }
+
+    static boolean pedirMontagem() {
+        try {
+            SMBShadowProgramas.pedirCarga();
+            for (int i = 0; i < PASSOS_DA_CARGA; i++) {
+                int passo = i;
+                RenderThread.queueInvokeOnRenderContext(() -> INSTANCIA.passoDaCarga(passo));
+            }
+            return true;
+        } catch (RuntimeException | LinkageError erro) {
+            System.out.println("[SMB SHADOW] montagem dos programas na carga indisponivel: " + erro);
+            return false;
+        }
+    }
+
+    static boolean esperarMontagem(boolean multiplayer) {
+        long inicio = System.nanoTime();
+        long limite = inicio + (multiplayer ? ESPERA_MULTIPLAYER_NS : ESPERA_SOLO_NS);
+        while (SMBShadowProgramas.cargaPendente() && System.nanoTime() < limite) {
+            SpriteRenderer.instance.notifyRenderStateQueue();
+            LockSupport.parkNanos(2_000_000L);
+        }
+        SMBShadowProgramas.entradaNoMundo((System.nanoTime() - inicio) / 1.0e6, multiplayer);
+        return !SMBShadowProgramas.cargaPendente();
+    }
+
+    private void passoDaCarga(int i) {
+        SMBShadowProgramas.abrirPasso(i == 0);
+        try {
+            if (GL.getCapabilities().OpenGL33) {
+                montarPasso(i);
+            }
+        } catch (RuntimeException | LinkageError erro) {
+            SMBShadowProgramas.falhaNaCarga(erro);
+        } finally {
+            SMBShadowProgramas.fecharPasso(i == PASSOS_DA_CARGA - 1);
+        }
+    }
+
+    void montarPasso(int i) {
+        int v = VARIANTES_DA_CARGA.length;
+        if (i < v) {
+            variante(VARIANTES_DA_CARGA[i]);
+        } else if (i < v + PROGRAMAS_DA_CARGA.length) {
+            programas.obter(PROGRAMAS_DA_CARGA[i - v][0], PROGRAMAS_DA_CARGA[i - v][1]);
+        } else {
+            SMBShadowFoto.montar();
+        }
     }
 
     String desenhar(SMBShadowRetrato r) {
@@ -183,6 +278,8 @@ final class SMBShadowGL {
                 luzes.aplicarRegistros(r);
                 if (r.nLuzes > 0 && SMBShadowEstado.corpos() | SMBShadowEstado.veiculos()) {
                     luzes.preparar(r, corpos, programas, medir ? tempo : null);
+                } else {
+                    luzes.apagar();
                 }
                 comLuzes = luzes.ativas() > 0;
                 GL30.glBindFramebuffer(GL30.GL_FRAMEBUFFER, idMundo);
@@ -658,14 +755,16 @@ final class SMBShadowGL {
     private void resolver(SMBShadowRetrato r, int[] vista, SMBShadowGLState estado) {
         boolean tem = fonte != null;
         boolean dentro = rampaDentro(r, tem);
-        boolean depuracao = r.receber == 2 || r.modo == SMBShadowEstado.MODO_GRADE || r.modo == SMBShadowEstado.MODO_PROFUNDIDADE
-                || r.modo == SMBShadowEstado.MODO_MAPA || r.modo == SMBShadowEstado.MODO_MASCARA;
-        int detalhe = depuracao ? VARIANTE_DEPURACAO : SMBShadowEstado.penumbraLeve() ? VARIANTE_LEVE : 0;
-        SMBShadowProgramas.Programa p = r.modo == SMBShadowEstado.MODO_CAMINHO ? variante(VARIANTE_CAMINHO)
-                : variante((comLuzes ? VARIANTE_LUZES : 0) | (dentro ? VARIANTE_DENTRO : 0) | detalhe | (r.heliVisivel ? VARIANTE_HELI : 0));
+        int pedido = bits(r.modo, r.receber, SMBShadowEstado.penumbraLeve(), comLuzes, dentro, r.heliVisivel);
+        pedido = SMBShadowEstado.variantesTeste() ? pedido : programaDe(pedido);
+        SMBShadowProgramas.resolverUsado(SMBShadowEstado.variantesTeste() ? "variantes" : pedido == BASE ? "base" : pedido == SO_DENTRO ? "dentro" : pedido == UNICO ? "unico" : "depuracao");
+        SMBShadowProgramas.Programa p = variante(pedido);
         garantirTela();
         garantirAmostrador();
         GL20.glUseProgram(p.id);
+        if (pedido == UNICO) {
+            desligarNoUnico(p, comLuzes, dentro, r.heliVisivel);
+        }
         GL13.glActiveTexture(GL13.GL_TEXTURE0);
         GL11.glBindTexture(GL11.GL_TEXTURE_2D, texCopia);
         GL13.glActiveTexture(GL13.GL_TEXTURE1);
@@ -881,9 +980,7 @@ final class SMBShadowGL {
         grosso.liberar();
         fonte = null;
         fonteVeu = null;
-        programas.liberar();
         tempo.liberar();
-        java.util.Arrays.fill(variantes, null);
         rampaDentro = 0.0;
         rampaNano = 0L;
         if (amostradorBruto != 0) {

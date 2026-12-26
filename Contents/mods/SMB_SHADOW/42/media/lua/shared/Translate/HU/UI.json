@@ -211,5 +211,7 @@
   "UI_SMB_SHADOW_Parou_Recusa": "Az SMB SHADOW árnyékai leálltak erre a munkamenetre: a játék több mint 10 másodpercig egyfolytában nem engedte rajzolni a modot. A játék rendben fut tovább, csak a mod árnyékai nélkül.",
   "UI_SMB_SHADOW_Parou_Recusa_Passos": "Ezt okozhatja egy másik mod, amely a képet vagy a kamerát módosítja. Próbáld ki nélküle, és indítsd újra a játékot. Ha továbbra is előfordul, nyiss jegyet a simbaproduz.com/ticket oldalon, és küldd el a console.txt fájlt.",
   "UI_SMB_SHADOW_Sem_Modulo": "Az SMB SHADOW árnyékai nem kapcsoltak be: a mod Java része nem töltődött be. A SHADOW-nak telepített és aktív ZombieBuddy kell, benne jóváhagyott SMB_SHADOW.jar fájllal.",
-  "UI_SMB_SHADOW_Sem_Modulo_Passos": "Ellenőrizd a ZombieBuddyt a modlistában, hagyd jóvá az SMB_SHADOW.jar fájlt, amikor rákérdez, és indítsd újra a játékot."
+  "UI_SMB_SHADOW_Sem_Modulo_Passos": "Ellenőrizd a ZombieBuddyt a modlistában, hagyd jóvá az SMB_SHADOW.jar fájlt, amikor rákérdez, és indítsd újra a játékot.",
+  "UI_SMB_SHADOW_Nao_Pronto": "Az SMB SHADOW árnyékai nem kapcsoltak be ebben a munkamenetben: a mod Java része betöltődött, de nem állt készen. A játék normálisan fut tovább, csak a mod árnyékai nélkül.",
+  "UI_SMB_SHADOW_Nao_Pronto_Passos": "Zárd be, majd indítsd újra a játékot. Ha újra megtörténik, nyiss jegyet a simbaproduz.com/ticket oldalon, és küldd el a console.txt fájlt."
 }

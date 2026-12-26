@@ -113,6 +113,10 @@ public final class SMBShadowEncaixe {
         SMBShadowGancho.smbFimDoMundo();
     }
 
+    static long quadrosDoMundo() {
+        return CONTAS[FIM];
+    }
+
     public static float mancha(float ox, float oy, float oz, float x0, float y0, float x1, float y1, float x2, float y2,
             float x3, float y3, float a, boolean veiculo) {
         CONTAS[MANCHA]++;

@@ -47,6 +47,10 @@ final class SMBShadowMundo {
     private static int quadrosSemVarrer;
     private static boolean pendentes = true;
     private static int quadrosSemPublicar;
+    private static final int CEU_ABERTO = 1;
+    private static final int CEU_COBERTO = 2;
+    private static final int CEU_COMODO = 3;
+    private static int ronda;
 
     private static final class Entrada {
         final int wx;
@@ -98,7 +102,7 @@ final class SMBShadowMundo {
             geracaoVista = r.geracao;
             limpar();
         }
-        boolean houveEventos = drenarInvalidacoes();
+        boolean houveEventos = drenarInvalidacoes() | reconferirCeu();
         long chave = chaveDaVista(r);
         quadrosSemVarrer++;
         if (!houveEventos && !pendentes && chave == chaveVista && quadrosSemVarrer < 30) {
@@ -261,6 +265,45 @@ final class SMBShadowMundo {
         return houve;
     }
 
+    private static boolean reconferirCeu() {
+        int n = NECESSARIAS.size();
+        if (n == 0) {
+            return false;
+        }
+        ronda = (ronda + 1) % n;
+        Entrada e = NECESSARIAS.get(ronda);
+        IsoChunk chunk = e.chunk == null ? null : e.chunk.get();
+        if (chunk == null || e.niveis == null || chunk.wx != e.wx || chunk.wy != e.wy) {
+            return false;
+        }
+        boolean outro = false;
+        for (int i = 0; i < e.niveis.length; i++) {
+            if (!e.sujo[i] && e.niveis[i] != null && ceuMudou(chunk, e.niveis[i])) {
+                e.sujo[i] = true;
+                outro = true;
+            }
+        }
+        return outro;
+    }
+
+    private static boolean ceuMudou(IsoChunk chunk, SMBShadowCena.Nivel n) {
+        long exterior = 0L;
+        long comodo = 0L;
+        long coberto = 0L;
+        for (int i = 0; i < 64; i++) {
+            IsoGridSquare sq = chunk.getGridSquare(i & 7, i >> 3, n.z());
+            int ceu = sq == null ? 0 : ceu(sq);
+            exterior |= ceu == CEU_ABERTO || ceu == CEU_COBERTO ? 1L << i : 0L;
+            coberto |= ceu == CEU_COBERTO ? 1L << i : 0L;
+            comodo |= ceu == CEU_COMODO ? 1L << i : 0L;
+        }
+        return exterior != n.exterior() || comodo != n.comodo() || coberto != n.coberto();
+    }
+
+    private static int ceu(IsoGridSquare sq) {
+        return sq.getFloor() == null ? 0 : !recebeCeu(sq) ? CEU_COMODO : sq.isOutside() ? CEU_ABERTO : CEU_COBERTO;
+    }
+
     private static void coletarComOrcamento() {
         FILA.clear();
         for (Entrada e : NECESSARIAS) {
@@ -315,7 +358,7 @@ final class SMBShadowMundo {
     }
 
     private static boolean igual(SMBShadowCena.Nivel a, SMBShadowCena.Nivel b) {
-        return a.exterior() == b.exterior() && a.existe() == b.existe() && a.comodo() == b.comodo()
+        return a.exterior() == b.exterior() && a.existe() == b.existe() && a.comodo() == b.comodo() && a.coberto() == b.coberto()
                 && java.util.Arrays.equals(a.aberturas(), b.aberturas())
                 && java.util.Arrays.equals(a.projetores(), b.projetores()) && java.util.Arrays.equals(a.arvores(), b.arvores());
     }
@@ -336,10 +379,15 @@ final class SMBShadowMundo {
         vaos[nVaos++] = v;
     }
 
+    static boolean recebeCeu(IsoGridSquare sq) {
+        return sq.getRoomID() == -1L && (sq.isOutside() || !sq.isInARoom());
+    }
+
     private static SMBShadowCena.Nivel coletar(IsoChunk chunk, int z) {
         long exterior = 0L;
         long existe = 0L;
         long comodo = 0L;
+        long coberto = 0L;
         nVaos = 0;
         ArrayList<SMBShadowCena.Projetor> lista = new ArrayList<>();
         ArrayList<SMBShadowCena.Arvore> arvores = new ArrayList<>();
@@ -351,13 +399,10 @@ final class SMBShadowMundo {
                 }
                 long bit = 1L << (ly * 8 + lx);
                 existe |= bit;
-                if (sq.getFloor() != null) {
-                    if (sq.isOutside()) {
-                        exterior |= bit;
-                    } else {
-                        comodo |= bit;
-                    }
-                }
+                int ceu = ceu(sq);
+                exterior |= ceu == CEU_ABERTO || ceu == CEU_COBERTO ? bit : 0L;
+                coberto |= ceu == CEU_COBERTO ? bit : 0L;
+                comodo |= ceu == CEU_COMODO ? bit : 0L;
                 List<IsoObject> objetos = sq.getObjects();
                 for (int i = 0, m = objetos.size(); i < m; i++) {
                     IsoObject obj = objetos.get(i);
@@ -374,7 +419,7 @@ final class SMBShadowMundo {
             }
         }
         int[] aberturas = nVaos == 0 ? SEM_VAOS : java.util.Arrays.copyOf(vaos, nVaos);
-        return new SMBShadowCena.Nivel(chunk.wx, chunk.wy, z, exterior, existe, comodo, aberturas,
+        return new SMBShadowCena.Nivel(chunk.wx, chunk.wy, z, exterior, existe, comodo, coberto, aberturas,
                 lista.toArray(new SMBShadowCena.Projetor[0]), arvores.toArray(new SMBShadowCena.Arvore[0]));
     }
 
@@ -536,17 +581,18 @@ final class SMBShadowMundo {
             return;
         }
 
-        if (sp.isBush || p.has(IsoFlagType.vegitation) || p.has(IsoFlagType.canBeRemoved) || vegetacao(sp)
-                || (sp.attachedFloor && !cerca(sp, p))) {
-            int tipo = tipoVegetal(sp, p);
-            if (tipo < 0 || arvores == null) {
+        boolean vegetal = sp.isBush || p.has(IsoFlagType.vegitation) || p.has(IsoFlagType.canBeRemoved) || vegetacao(sp)
+                || (sp.attachedFloor && !cerca(sp, p));
+        int tipoPlanta = vegetal ? tipoVegetal(sp, p) : -1;
+        if (vegetal && (tipoPlanta >= 0 || !p.has(IsoFlagType.solidfloor))) {
+            if (tipoPlanta < 0 || arvores == null) {
                 VEGETACAO_FORA.incrementAndGet();
                 return;
             }
             Texture t = sp.getTextureForCurrentFrame(obj.getDir(), obj);
             SMBShadowCena.Mapa m = t == null || t.getWidthOrig() <= 0 ? null : SMBShadowCena.Mapa.sobre(t, 0.0f, 0.0f);
             if (m != null) {
-                arvores.add(new SMBShadowCena.Arvore(tipo, x, y, z, m, null, t.getWidthOrig(), t.getHeightOrig(),
+                arvores.add(new SMBShadowCena.Arvore(tipoPlanta, x, y, z, m, null, t.getWidthOrig(), t.getHeightOrig(),
                         indiceVento(obj.getWindRenderEffects()), SMBShadowCena.SEM_CORTE));
             }
             return;

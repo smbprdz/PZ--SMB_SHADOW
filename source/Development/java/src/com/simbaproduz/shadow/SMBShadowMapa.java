@@ -23,7 +23,7 @@ import org.lwjgl.system.MemoryUtil;
 
 final class SMBShadowMapa {
     static final int PLANO_FLOATS = 14;
-    private static final int RELEVO_FLOATS = 22;
+    private static final int RELEVO_FLOATS = 26;
     private static final long PONTOS_POR_ITEM = 120_000L;
     private static final long ORCAMENTO_PONTOS = 600_000L;
     private static final double TEXELS_POR_U_NO_ZOOM_1 = 48.0;
@@ -44,6 +44,7 @@ final class SMBShadowMapa {
     private static final int BIT_OBJETO = 8;
     private static final int BIT_PLANTA = 16;
     private static final int BIT_CAIXA = 32;
+    private static final int BIT_COBERTO = 64;
     private static final int BIT_COMODO = 16;
     private static final int BIT_VAO_W = 32;
     private static final int BIT_VAO_N = 64;
@@ -54,7 +55,7 @@ final class SMBShadowMapa {
     private int dentroMascara;
     private boolean vaosNaMascara;
 
-    private record Lote(int cor, int prof, int primeiro, int quantos, int gx, int gy) {
+    private record Lote(int cor, int prof, int primeiro, int quantos, int gx, int gy, double estica) {
     }
 
     private final SMBShadowAlvo[] alvos = {new SMBShadowAlvo(), new SMBShadowAlvo()};
@@ -68,6 +69,7 @@ final class SMBShadowMapa {
     private int proximoItem;
     private int fatiasDoTrabalho;
     private SMBShadowCena cenaDoTrabalho;
+    private int jogadorDoTrabalho;
     private List<SMBShadowCena.Projetor> ultimosPlanos;
     private List<SMBShadowCena.Projetor> ultimosRelevos;
     private Set<SMBShadowPoste.Posicao> ultimasBasesPostes = Set.of();
@@ -95,6 +97,7 @@ final class SMBShadowMapa {
     private int totalPlanos;
     private int totalRelevo;
     private long pontosRelevo;
+    private long pontosDesenhados;
     private double wuLotes;
     private SMBShadowProgramas.Programa progPlano;
     private SMBShadowProgramas.Programa progRelevo;
@@ -240,8 +243,7 @@ final class SMBShadowMapa {
         }
         int fundo = frente < 0 ? 0 : 1 - frente;
         SMBShadowAlvo alvo = alvos[fundo];
-        boolean fundoCobre = cobreCena(alvo, cena, zLo, zHi) && (estavel || mesmaLuz(alvo, r));
-        if (!trabalhando || !fundoCobre) {
+        if (!trabalhando || jogadorDoTrabalho != r.jogador || !segue(alvo, zLo, zHi) || !(estavel || mesmaLuz(alvo, r))) {
             int[] tam = tamanhoDesejado(r);
             if (alvo.fbo == 0 || alvo.largura != tam[0] || alvo.altura != tam[1] || limiteRes != r.resolucao) {
                 limiteRes = r.resolucao;
@@ -249,11 +251,12 @@ final class SMBShadowMapa {
             }
             iniciar(alvo, r, cena, zLo, zHi);
         }
-        if (cena.versao != versaoLotes || canteirosLotes != SMBShadowEstado.canteiros()
+        if (cenaDoTrabalho.versao != versaoLotes || canteirosLotes != SMBShadowEstado.canteiros()
                 || Math.abs(r.origemX() - loteOx) > 512 || Math.abs(r.origemY() - loteOy) > 512) {
-            montarLotes(cena, r);
+            montarLotes(cenaDoTrabalho, r);
             proximoItem = 0;
             fatiasDoTrabalho = 0;
+            pontosDesenhados = 0;
             alvo.limpar();
         }
         if (programas != null) {
@@ -280,7 +283,7 @@ final class SMBShadowMapa {
             SMBShadowEstado.mapasDesenhados.incrementAndGet();
             if (SMBShadowMedidor.ligado()) {
                 SMBShadowMedidor.estatico(lotesPlanos.size() + contarChamadasRelevo(), totalPlanos * 2L,
-                        pontosRelevo, fatiasDoTrabalho);
+                        pontosRelevo, fatiasDoTrabalho, pontosDesenhados);
                 SMBShadowEstado.mapaInfo(String.format(Locale.ROOT, "wu%.0f_wv%.0f_planos%d_relevo%d_canteiros%d_canteirosPequenos%d_fora%d_espaco%.2f_z%d..%d_fatias%d_lotesReaproveitados%d_mascarasReaproveitadas%d_semTextura%d",
                         alvo.wu, alvo.wv, totalPlanos, totalRelevo, canteirosDentro, canteirosPequenos, foraDaRegiao, espacoCelula(alvo.wu), alvo.zLo, alvo.zHi, fatiasDoTrabalho,
                         lotesReaproveitados, mascarasReaproveitadas, semTextura));
@@ -313,6 +316,12 @@ final class SMBShadowMapa {
     private boolean cobreCena(SMBShadowAlvo a, SMBShadowCena cena, int zLo, int zHi) {
         return a.versao == cena.versao && a.canteiros == SMBShadowEstado.canteiros() && a.zLo == zLo && a.zHi == zHi
                 && regiao[0] >= a.u0 && regiao[1] >= a.v0 && regiao[2] <= a.u0 + a.wu && regiao[3] <= a.v0 + a.wv;
+    }
+
+    private boolean segue(SMBShadowAlvo a, int zLo, int zHi) {
+        return a.canteiros == SMBShadowEstado.canteiros() && a.zLo == zLo && a.zHi == zHi
+                && regiao[2] - regiao[0] <= a.wu && regiao[3] - regiao[1] <= a.wv
+                && regiao[0] < a.u0 + a.wu && regiao[1] < a.v0 + a.wv && regiao[2] > a.u0 && regiao[3] > a.v0;
     }
 
     private boolean serveSemSol(SMBShadowAlvo a, SMBShadowRetrato r, SMBShadowCena cena, int zLo, int zHi) {
@@ -364,7 +373,9 @@ final class SMBShadowMapa {
         trabalhando = true;
         proximoItem = 0;
         fatiasDoTrabalho = 0;
+        pontosDesenhados = 0;
         cenaDoTrabalho = cena;
+        jogadorDoTrabalho = r.jogador;
         versaoLotes = Long.MIN_VALUE;
         a.limpar();
     }
@@ -468,7 +479,7 @@ final class SMBShadowMapa {
                 int ehVeu = modoPlano(p);
                 if (cor != corAtual || ehVeu != veuAtual) {
                     if (vertices > inicio) {
-                        lotesPlanos.add(new Lote(corAtual, veuAtual, inicio, vertices - inicio, 0, 0));
+                        lotesPlanos.add(new Lote(corAtual, veuAtual, inicio, vertices - inicio, 0, 0, 1.0));
                     }
                     corAtual = cor;
                     veuAtual = ehVeu;
@@ -477,7 +488,7 @@ final class SMBShadowMapa {
                 vertices += quad(fp, p);
             }
             if (vertices > inicio) {
-                lotesPlanos.add(new Lote(corAtual, veuAtual, inicio, vertices - inicio, 0, 0));
+                lotesPlanos.add(new Lote(corAtual, veuAtual, inicio, vertices - inicio, 0, 0, 1.0));
             }
             totalPlanos = vertices / 6;
             fp.flip();
@@ -505,12 +516,13 @@ final class SMBShadowMapa {
                 continue;
             }
             int gx = potencia((rx1 - rx0) / espaco, 4, 128);
+            long esticado = (long) SMBShadowPoste.haste(p.poste(), p.x(), p.y(), p.z(), basesPostes).classe() << 40;
             int gy = potencia((ry1 - ry0) / espaco, 4, 256);
             validos.add(p);
             if (p.poste() != null && !p.poste().base) {
                 toposPostes.add(new SMBShadowPoste.Posicao(p.x(), p.y(), p.z(), p.poste().familia));
             }
-            chaves.add(new long[] {((long) c.textura().getID() << 32) | d.textura().getID(), ((long) gx << 16) | gy, validos.size() - 1});
+            chaves.add(new long[] {((long) c.textura().getID() << 32) | d.textura().getID(), esticado | ((long) gx << 16) | gy, validos.size() - 1});
         }
         chaves.sort((a, b) -> a[0] != b[0] ? Long.compare(a[0], b[0]) : Long.compare(a[1], b[1]));
         FloatBuffer fr = MemoryUtil.memAllocFloat(Math.max(1, validos.size() * RELEVO_FLOATS));
@@ -522,18 +534,21 @@ final class SMBShadowMapa {
             int inicio = 0;
             int corAtual = 0;
             int profAtual = 0;
+            double esticaAtual = 1.0;
             for (long[] k : chaves) {
                 SMBShadowCena.Projetor p = validos.get((int) k[2]);
                 SMBShadowCena.Mapa c = p.cor();
                 SMBShadowCena.Mapa d = p.prof();
+                SMBShadowPoste.Haste haste = SMBShadowPoste.haste(p.poste(), p.x(), p.y(), p.z(), basesPostes);
                 if (k[0] != chaveAtual || k[1] != classeAtual) {
                     if (n > inicio) {
-                        lotesRelevo.add(new Lote(corAtual, profAtual, inicio, n - inicio, (int) (classeAtual >> 16), (int) (classeAtual & 0xffff)));
+                        lotesRelevo.add(new Lote(corAtual, profAtual, inicio, n - inicio, (int) ((classeAtual >> 16) & 0xffff), (int) (classeAtual & 0xffff), esticaAtual));
                     }
                     chaveAtual = k[0];
                     classeAtual = k[1];
                     corAtual = c.textura().getID();
                     profAtual = d.textura().getID();
+                    esticaAtual = SMBShadowPoste.esticamento(haste);
                     inicio = n;
                 }
                 float rx0 = Math.max(c.ox(), d.ox());
@@ -548,11 +563,12 @@ final class SMBShadowMapa {
                 fr.put(p.tipo() == SMBShadowCena.CANTEIRO ? 1.0f : (float) idQuadrado(p.x(), p.y()));
                 fr.put(SMBShadowPoste.primeiraLinhaBase(p.poste(), p.x(), p.y(), p.z(), toposPostes));
                 fr.put(ajuste.prolongamentoHaste());
-                pontos += (k[1] >> 16) * (k[1] & 0xffff);
+                fr.put((float) haste.ganho()).put((float) haste.inicio()).put((float) haste.faixa()).put((float) haste.limite());
+                pontos += ((k[1] >> 16) & 0xffff) * (k[1] & 0xffff);
                 n++;
             }
             if (n > inicio) {
-                lotesRelevo.add(new Lote(corAtual, profAtual, inicio, n - inicio, (int) (classeAtual >> 16), (int) (classeAtual & 0xffff)));
+                lotesRelevo.add(new Lote(corAtual, profAtual, inicio, n - inicio, (int) ((classeAtual >> 16) & 0xffff), (int) (classeAtual & 0xffff), esticaAtual));
             }
             totalRelevo = n;
             pontosRelevo = pontos;
@@ -703,6 +719,15 @@ final class SMBShadowMapa {
         return Math.max(2.0, Math.ceil(espacoTexels + 0.75));
     }
 
+    static int linhasDoSol(int gx, int gy, double espaco, double texelU, double texelV, double ponto, double sx, double sy, double estica) {
+        double passo = espaco * estica / 192.0 * Math.max(Math.abs(sx - sy) / texelU, Math.abs(sx + sy) / texelV) / ponto;
+        int k = 1;
+        while (k < passo && gy * k < 512 && (long) gx * gy * k * 2L <= GRADE_MAXIMA) {
+            k <<= 1;
+        }
+        return gy * k;
+    }
+
     private static int potencia(double valor, int minimo, int maximo) {
         int n = minimo;
         while (n < valor && n < maximo) {
@@ -780,7 +805,9 @@ final class SMBShadowMapa {
                 desenharPlanos(a, r, primeiro, ultimo);
                 orcamento -= (ultimo - primeiro) * custoPlano;
             } else {
-                orcamento -= desenharRelevo(a, r, proximoItem - itensPlanos);
+                long feitos = desenharRelevo(a, r, proximoItem - itensPlanos);
+                pontosDesenhados += feitos;
+                orcamento -= feitos;
             }
             proximoItem++;
         }
@@ -873,19 +900,21 @@ final class SMBShadowMapa {
         int porItem = instanciasPorItem(lote);
         int quantos = Math.min(porItem, lote.quantos() - inicio);
         float ponto = (float) (tamanhoPonto(a.wu) + (lote.gx() <= 8 ? 1.0 : 0.0));
+        int linhas = linhasDoSol(lote.gx(), lote.gy(), espacoCelula(wuLotes), a.wu / Math.max(1, a.largura), a.wv / Math.max(1, a.altura), ponto, a.sx, a.sy,
+                lote.estica());
         SMBShadowProgramas.Programa p = progRelevo;
         GL20.glUseProgram(p.id);
         uniformesMapa(p, a, r);
         GL20.glUniform1i(p.local("uCor"), 0);
         GL20.glUniform1i(p.local("uProf"), 1);
         GL20.glUniform1f(p.local("uPonto"), ponto);
-        GL20.glUniform2i(p.local("uGrade"), lote.gx(), lote.gy());
+        GL20.glUniform2i(p.local("uGrade"), lote.gx(), linhas);
         GL11.glEnable(GL32.GL_PROGRAM_POINT_SIZE);
         GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, vboGrade);
         GL20.glEnableVertexAttribArray(0);
         GL20.glVertexAttribPointer(0, 2, GL11.GL_FLOAT, false, 8, 0L);
         GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, vboRelevo);
-        for (int i = 1; i <= 7; i++) {
+        for (int i = 1; i <= 8; i++) {
             GL20.glEnableVertexAttribArray(i);
             GL33.glVertexAttribDivisor(i, 1);
         }
@@ -898,17 +927,18 @@ final class SMBShadowMapa {
         GL20.glVertexAttribPointer(5, 4, GL11.GL_FLOAT, false, passo, base + 52L);
         GL20.glVertexAttribPointer(6, 2, GL11.GL_FLOAT, false, passo, base + 68L);
         GL20.glVertexAttribPointer(7, 3, GL11.GL_FLOAT, false, passo, base + 76L);
+        GL20.glVertexAttribPointer(8, 4, GL11.GL_FLOAT, false, passo, base + 88L);
         GL13.glActiveTexture(GL13.GL_TEXTURE1);
         GL11.glBindTexture(GL11.GL_TEXTURE_2D, lote.prof());
         GL13.glActiveTexture(GL13.GL_TEXTURE0);
         GL11.glBindTexture(GL11.GL_TEXTURE_2D, lote.cor());
-        GL31.glDrawArraysInstanced(GL11.GL_POINTS, 0, lote.gx() * lote.gy(), quantos);
-        for (int i = 0; i <= 7; i++) {
+        GL31.glDrawArraysInstanced(GL11.GL_POINTS, 0, lote.gx() * linhas, quantos);
+        for (int i = 0; i <= 8; i++) {
             GL33.glVertexAttribDivisor(i, 0);
             GL20.glDisableVertexAttribArray(i);
         }
         GL11.glDisable(GL32.GL_PROGRAM_POINT_SIZE);
-        return (long) quantos * lote.gx() * lote.gy();
+        return (long) quantos * lote.gx() * linhas;
     }
 
     private void montarMascara(SMBShadowRetrato r, SMBShadowCena cena, int zLo, int zHi) {
@@ -998,7 +1028,7 @@ final class SMBShadowMapa {
                 }
                 int i = (k * m + sy) * m + sx;
                 if ((ext & bit) != 0L) {
-                    dados.put(i, (byte) BIT_EXTERIOR);
+                    dados.put(i, (byte) ((nivel.coberto() & bit) != 0L ? BIT_EXTERIOR | BIT_COBERTO : BIT_EXTERIOR));
                 } else if (dentro != null) {
                     dentro.put(i, (byte) BIT_COMODO);
                     SMBShadowAberturas.comodo(i);

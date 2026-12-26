@@ -45,6 +45,10 @@ public final class SMBShadowEntrada {
         avisar("ZombieBuddy: classes do jogo carregadas antes dos @Patch " + carga + "; metodos e campos conferidos");
     }
 
+    static boolean pronta() {
+        return pronta;
+    }
+
     private static void avisar(String texto) {
         System.out.println("[SMB SHADOW] " + texto);
     }

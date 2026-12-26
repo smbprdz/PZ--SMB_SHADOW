@@ -19,9 +19,12 @@ local SMB_SHADOW_AVISADO = false -- uma linha de diagnostico por entrada no mund
 local SMB_SHADOW_RECUSOU = false -- uma linha por entrada no mundo quando o modulo recusa uma chave
 local SMB_SHADOW_PARADA_ESPERA = 120 -- ticks entre duas consultas se as sombras pararam
 local SMB_SHADOW_PARADA_CONTA = 0 -- ticks ate a proxima consulta
+local SMB_SHADOW_PARADA_VISTA = false -- aviso de parada ja mostrado nesta entrada no mundo
 local SMB_SHADOW_PARADA_LARGURA = 450 -- largura do aviso, a do aviso vanilla do save (MainScreen.displayCheckSavefileModal); o texto quebra em linhas
 local SMB_SHADOW_PARADA_ALTURA = 120 -- altura inicial do aviso, a do mesmo aviso vanilla; a janela cresce pelo texto e fica no meio da tela
 local SMB_SHADOW_PARADA_MARGEM = 40 -- folga do aviso ate as bordas da tela
+local SMB_SHADOW_MONTADO = false -- programas de sombra ja pedidos nesta sessao
+local SMB_SHADOW_LIGAR_DEPOIS = false -- sombras ligadas no meio do jogo, a espera dos programas
 local SMB_SHADOW_CODIGO_QUEBRA = " <LINE> " -- quebra de linha do ISRichTextPanel vanilla entre os pedacos de um trecho do codigo maior que a linha; nao acrescenta letra ao codigo
 local SMB_SHADOW_CODIGO_SO_SINAL = 3.5 -- nivel do corte que deixaria a linha so com sinais: depois dos cortes naturais (1 a 3), antes de partir um nome (4 e 5)
 SMBShadowAviso = SMBShadowAviso or {} -- avisos do SHADOW, chamaveis pela sonda de prova
@@ -74,6 +77,31 @@ local function smbShadowConfigurar()
     return recusadas
 end
 
+local function smbShadowMontar()
+    if type(smbShadowMontarProgramas) == "function" then
+        local ok, pedido = pcall(smbShadowMontarProgramas)
+        SMB_SHADOW_MONTADO = SMB_SHADOW_MONTADO or (ok and pedido == true)
+    end
+    return SMB_SHADOW_MONTADO
+end
+
+local function smbShadowEsperarMontagem()
+    if type(smbShadowEsperarProgramas) == "function" then
+        pcall(smbShadowEsperarProgramas, type(isClient) == "function" and isClient() == true)
+    end
+end
+
+local function smbShadowLigarDepois()
+    if type(smbShadowProgramasPendentes) == "function" and smbShadowProgramasPendentes() == true then
+        return
+    end
+    SMB_SHADOW_LIGAR_DEPOIS = false
+    Events.OnTick.Remove(smbShadowLigarDepois)
+    if SMB_SHADOW_NO_MUNDO then
+        pcall(smbShadowLigar, smbShadowLigado(), "SMB_SHADOW.opcoes")
+    end
+end
+
 local function smbShadowAplicar()
     if not SMB_SHADOW_NO_MUNDO then
         return true
@@ -95,6 +123,14 @@ local function smbShadowAplicar()
         SMB_SHADOW_RECUSOU = true
         print("[SMB SHADOW] chaves recusadas pelo modulo: " .. table.concat(recusadas, ","))
     end
+    if smbShadowLigado() and not SMB_SHADOW_MONTADO and smbShadowMontar() then
+        SMB_SHADOW_LIGAR_DEPOIS = true
+        Events.OnTick.Remove(smbShadowLigarDepois)
+        Events.OnTick.Add(smbShadowLigarDepois)
+    end
+    if SMB_SHADOW_LIGAR_DEPOIS and smbShadowLigado() then
+        return true
+    end
     local ok, aceito = pcall(smbShadowLigar, smbShadowLigado(), "SMB_SHADOW.opcoes")
     return ok and aceito == true
 end
@@ -111,7 +147,8 @@ local function smbShadowEsperar()
     elseif SMB_SHADOW_TENTATIVAS == 0 and not SMB_SHADOW_AVISADO then
         SMB_SHADOW_AVISADO = true
         Events.OnTick.Remove(smbShadowEsperar)
-        local mostrado, erro = pcall(SMBShadowAviso.smbSemModulo)
+        local carregou = type(smbShadowLigar) == "function" and type(smbShadowConfigure) == "function"
+        local mostrado, erro = pcall(carregou and SMBShadowAviso.smbNaoPronto or SMBShadowAviso.smbSemModulo)
         if not mostrado then
             print("[SMB SHADOW] aviso de modulo ausente falhou: " .. tostring(erro))
         end
@@ -258,6 +295,7 @@ local function smbShadowJanela(texto, codigo)
 end
 
 local function smbShadowAvisarParada(registro)
+    SMB_SHADOW_PARADA_VISTA = true
     local texto, tipo, motivo = smbShadowParadaTexto(registro)
     print("[SMB SHADOW] aviso na tela: as sombras pararam nesta sessao (" .. tipo .. ") " .. motivo)
     smbShadowJanela(texto, motivo)
@@ -269,8 +307,25 @@ local function smbShadowAvisarSemModulo()
         .. " <LINE> <LINE> " .. getText("UI_SMB_SHADOW_Sem_Modulo_Passos"))
 end
 
+local function smbShadowAvisarNaoPronto()
+    if SMB_SHADOW_PARADA_VISTA then
+        return
+    end
+    if type(smbShadowParadaNova) == "function" then
+        local ok, registro = pcall(smbShadowParadaNova)
+        if ok and type(registro) == "string" and registro ~= "" then
+            smbShadowAvisarParada(registro)
+            return
+        end
+    end
+    print("[SMB SHADOW] aviso na tela: modulo Java carregado, mas nao ficou pronto nesta sessao")
+    smbShadowJanela(getText("UI_SMB_SHADOW_Nome") .. " <LINE> <LINE> " .. getText("UI_SMB_SHADOW_Nao_Pronto")
+        .. " <LINE> <LINE> " .. getText("UI_SMB_SHADOW_Nao_Pronto_Passos"))
+end
+
 SMBShadowAviso.smbParada = smbShadowAvisarParada
 SMBShadowAviso.smbSemModulo = smbShadowAvisarSemModulo
+SMBShadowAviso.smbNaoPronto = smbShadowAvisarNaoPronto
 
 local function smbShadowVigiarParada()
     SMB_SHADOW_PARADA_CONTA = SMB_SHADOW_PARADA_CONTA - 1
@@ -294,9 +349,14 @@ local function smbShadowVigiarParada()
 end
 
 local function smbShadowEntrar()
+    smbShadowEsperarMontagem()
     pcall(PZAPI.ModOptions.load, PZAPI.ModOptions)
     SMB_SHADOW_NO_MUNDO = true
     SMB_SHADOW_AVISADO = false
+    SMB_SHADOW_PARADA_VISTA = false
+    if type(smbShadowParadaRearmar) == "function" then
+        pcall(smbShadowParadaRearmar)
+    end
     SMB_SHADOW_RECUSOU = false
     SMB_SHADOW_TENTATIVAS = 120
     Events.OnTick.Remove(smbShadowEsperar)
@@ -316,10 +376,19 @@ local function smbShadowSair()
         smbShadowCameraSeguimento(false, 0)
     end
     SMB_SHADOW_TENTATIVAS = 0
+    SMB_SHADOW_LIGAR_DEPOIS = false
     Events.OnTick.Remove(smbShadowEsperar)
+    Events.OnTick.Remove(smbShadowLigarDepois)
     Events.OnTick.Remove(smbShadowVigiarParada)
     if type(smbShadowLigar) == "function" then
         pcall(smbShadowLigar, false, "SMB_SHADOW.sair")
+    end
+end
+
+local function smbShadowCarregarMundo()
+    pcall(PZAPI.ModOptions.load, PZAPI.ModOptions)
+    if smbShadowLigado() then
+        smbShadowMontar()
     end
 end
 
@@ -383,6 +452,7 @@ local function smbShadowMontarOpcoes()
 end
 
 smbShadowMontarOpcoes()
+Events.OnPreMapLoad.Add(smbShadowCarregarMundo)
 Events.OnGameStart.Add(smbShadowEntrar)
 Events.OnPostRender.Add(SMBShadowFotoPainel.smbAoRenderizar)
 Events.OnKeyPressed.Add(SMBShadowFotoPainel.smbTeclaPressionada)

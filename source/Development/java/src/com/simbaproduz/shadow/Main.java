@@ -6,5 +6,6 @@ public final class Main {
 
     public static void main(String[] args) {
         SMBShadowEntrada.iniciar();
+        LuaNaHora.entregar("[SMB SHADOW] ", SMBShadowEntrada.class, new SMBShadowCamera(), new SMBShadowLua());
     }
 }

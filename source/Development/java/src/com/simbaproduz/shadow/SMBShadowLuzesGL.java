@@ -21,6 +21,7 @@ final class SMBShadowLuzesGL {
     private static final int LADO = SMBShadowLuzes.LADO;
     private static final int LINHAS = LADO * SMBShadowLuzes.NIVEIS;
     private static final double TROCA = 1.25;
+    private static final double MARGEM_PROTEGIDA = 1.0;
     private static final double ENTRADA_S = 0.4;
     static final double SAIDA_S = 0.4;
     static final double JANELA_TOCHA = 12.0;
@@ -78,6 +79,9 @@ final class SMBShadowLuzesGL {
     private long trocas;
     private final double[] nota = new double[SMBShadowLuzes.MAX_LUZES];
     private final boolean[] escolhida = new boolean[SMBShadowLuzes.MAX_LUZES];
+    private final double[] distancia = new double[SMBShadowLuzes.MAX_LUZES];
+    private final boolean[] protegida = new boolean[SMBShadowLuzes.MAX_LUZES];
+    private final int[] cobre = new int[SMBShadowLuzes.MAX_LUZES];
 
     private int nAtivas;
     private final int[] ativaVaga = new int[VAGAS];
@@ -111,6 +115,10 @@ final class SMBShadowLuzesGL {
 
     int ativas() {
         return nAtivas;
+    }
+
+    void apagar() {
+        nAtivas = 0;
     }
 
     long vram() {
@@ -158,7 +166,8 @@ final class SMBShadowLuzesGL {
         double queda = SMBShadowEstado.luzesQueda();
         int[] reg = r.registros;
         for (int k = 0; k < r.nRegistros; k++) {
-            int idx = reg[k * SMBShadowLuzes.REG_INTS];
+            int idx = reg[k * SMBShadowLuzes.REG_INTS] & (SMBShadowLuzes.CELULAS - 1);
+            int paredes = reg[k * SMBShadowLuzes.REG_INTS] >>> SMBShadowLuzes.BITS_CELULA;
             int a = reg[k * SMBShadowLuzes.REG_INTS + 1];
             int b = reg[k * SMBShadowLuzes.REG_INTS + 2];
             int nivel = (idx >>> 16) & 7;
@@ -167,11 +176,10 @@ final class SMBShadowLuzesGL {
             int off = (linha * LADO + coluna) * 4;
             int cont = (a >>> 24) & 7;
             int ext = (a >>> 27) & 1;
-            int flags = cont | (ext << 3) | (((a >>> 28) & 3) << 4) | (((a >>> 30) & 3) << 6);
             quadA.put(off, (byte) (a & 255));
             quadA.put(off + 1, (byte) ((a >>> 8) & 255));
             quadA.put(off + 2, (byte) ((a >>> 16) & 255));
-            quadA.put(off + 3, (byte) flags);
+            quadA.put(off + 3, marcas(cont, ext == 1, paredes, a >>> 28, b));
             quadB.putInt(off, cont == 1 ? 0 : b);
             linhaSuja[linha] = true;
             int c0 = b & 255;
@@ -224,6 +232,18 @@ final class SMBShadowLuzesGL {
             ambInt[2] = ambExt[2] * 0.6f;
         }
         subirLinhas();
+    }
+
+    static byte marcas(int cont, boolean ext, int paredes, int bloco, int codigos) {
+        if (cont == 0) {
+            return (byte) (bloco << 4);
+        }
+        int comCodigo = 0;
+        for (int k = 0; k < 4; k++) {
+            comCodigo += (codigos >>> (8 * k) & 255) != 0 ? 1 : 0;
+        }
+        int sobra = cont - 1 > (cont == 1 ? 0 : comCodigo) ? 1 : 0;
+        return (byte) (1 + sobra + 2 * (ext ? 0 : 1 + paredes) | bloco << 4);
     }
 
     private void amostrarAmbiente(boolean ext, int a) {
@@ -599,7 +619,9 @@ final class SMBShadowLuzesGL {
             double bonus = (t == SMBShadowLuzes.LANTERNA || t == SMBShadowLuzes.FAROL) && d < 4.0 ? 2.0 : 1.0;
             double medido = Math.max(0.1, Math.min(1.0, medida(((int) l[o + 11]) & 255, ((int) l[o + 12]) & 255)));
             nota[i] = forca * medido * Math.sqrt(l[o + 4]) * bonus / ((1.0 + d / 8.0) * (1.0 + perto / 6.0));
+            distancia[i] = d;
             escolhida[i] = false;
+            protegida[i] = false;
         }
         for (int v = 0; v < nVagas; v++) {
             vagaLuz[v] = -1;
@@ -612,6 +634,7 @@ final class SMBShadowLuzesGL {
                 }
             }
         }
+        proteger(r, n, quer - 1);
         int w = 0;
         for (int v = 0; v < nVagas; v++) {
             if (vagaLuz[v] >= 0 && w < quer && !(vagaSaindo[v] && vagaPeso[v] <= 0.0)) {
@@ -645,7 +668,7 @@ final class SMBShadowLuzesGL {
             boolean saindo = false;
             for (int v = 0; v < nVagas; v++) {
                 saindo |= vagaSaindo[v];
-                if (!vagaSaindo[v] && (pior < 0 || vagaNota[v] < vagaNota[pior])) {
+                if (!vagaSaindo[v] && !protegida[vagaLuz[v]] && (pior < 0 || vagaNota[v] < vagaNota[pior])) {
                     pior = v;
                 }
             }
@@ -659,6 +682,37 @@ final class SMBShadowLuzesGL {
             vagaPeso[v] = rampa(vagaPeso[v], vagaSaindo[v], dt);
         }
         ultimasVagas = nVagas;
+    }
+
+    private void proteger(SMBShadowRetrato r, int n, int maximo) {
+        float[] l = r.luzes;
+        int nivel = (int) Math.floor(r.camZ);
+        int c = 0;
+        for (int i = 0; i < n; i++) {
+            int o = i * SMBShadowLuzes.LUZ_FLOATS;
+            int t = (int) l[o + 13];
+            if (escolhida[i] && nota[i] > 1.0e-4 && t != SMBShadowLuzes.LANTERNA && t != SMBShadowLuzes.FAROL && (int) l[o + 19] == nivel
+                    && distancia[i] < l[o + 4] + MARGEM_PROTEGIDA) {
+                cobre[c++] = i;
+            }
+        }
+        for (int k = 0; k < maximo && k < c; k++) {
+            int perto = k;
+            for (int j = k + 1; j < c; j++) {
+                if (distancia[cobre[j]] < distancia[cobre[perto]]) {
+                    perto = j;
+                }
+            }
+            int i = cobre[perto];
+            cobre[perto] = cobre[k];
+            cobre[k] = i;
+            protegida[i] = true;
+        }
+        for (int v = 0; v < nVagas; v++) {
+            if (vagaLuz[v] >= 0 && protegida[vagaLuz[v]]) {
+                vagaSaindo[v] = false;
+            }
+        }
     }
 
     private static boolean ventoAtivo(SMBShadowRetrato r) {

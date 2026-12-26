@@ -30,6 +30,7 @@ final class SMBShadowMedidor {
     private static volatile long chamadasEstatico;
     private static volatile long triangulosEstatico;
     private static volatile long pontosEstatico;
+    private static volatile long desenhadosEstatico;
     private static volatile long fatiasEstatico;
     private static volatile long chamadasResolver;
     private static volatile long triangulosResolver;
@@ -72,7 +73,8 @@ final class SMBShadowMedidor {
         }
     }
 
-    static void estatico(long chamadas, long triangulos, long pontos, long fatias) {
+    static void estatico(long chamadas, long triangulos, long pontos, long fatias, long desenhados) {
+        desenhadosEstatico = desenhados;
         chamadasEstatico = chamadas;
         triangulosEstatico = triangulos;
         pontosEstatico = pontos;
@@ -108,7 +110,7 @@ final class SMBShadowMedidor {
             s.append(String.format(Locale.ROOT, ";%sUs=med%.1f:pior%.1f:ult%.1f:n%d", NOMES[i], media, PIOR[i], ULTIMO[i], CONTA[i]));
         }
         s.append(";estatico=chamadas").append(chamadasEstatico).append(":tri").append(triangulosEstatico)
-                .append(":pontos").append(pontosEstatico).append(":fatias").append(fatiasEstatico);
+                .append(":pontos").append(pontosEstatico).append(":fatias").append(fatiasEstatico).append(":desenhados").append(desenhadosEstatico);
         s.append(";resolver=chamadas").append(chamadasResolver).append(":tri").append(triangulosResolver);
         s.append(";vramBytes=").append(vram);
         s.append(";vramPartes=").append(vramPartes);

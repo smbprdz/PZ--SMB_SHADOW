@@ -65,6 +65,8 @@ public final class SMBShadowEstado {
     private static volatile boolean solLiso = true;
     private static volatile boolean misturaTempo = true;
     private static volatile boolean semGatherTeste;
+    private static volatile String salFrio = "";
+    private static volatile boolean variantesTeste;
     private static volatile boolean recusaTeste;
     private static volatile boolean shaderTeste;
     private static int recusasSeguidas;
@@ -535,6 +537,22 @@ public final class SMBShadowEstado {
         arvorePe = valor;
     }
 
+    static boolean variantesTeste() {
+        return variantesTeste;
+    }
+
+    public static void variantesTeste(boolean valor) {
+        variantesTeste = valor;
+    }
+
+    static String salFrio() {
+        return salFrio;
+    }
+
+    public static void testeFrio(boolean valor) {
+        salFrio = valor ? "SMB_FRIO_" + Long.toHexString(System.nanoTime()) : "";
+    }
+
     public static boolean semGatherTeste() {
         return semGatherTeste;
     }
@@ -995,6 +1013,12 @@ public final class SMBShadowEstado {
         }
     }
 
+    static void rearmarAviso() {
+        synchronized (TRAVA) {
+            falhaAvisada = false;
+        }
+    }
+
     public static String status() {
         StringBuilder s = new StringBuilder(512);
         s.append("ligado=").append(ligado);
@@ -1043,6 +1067,7 @@ public final class SMBShadowEstado {
         s.append(";heli=").append(helicoptero).append(":alturaAlvo").append(helicopteroAltura).append(":rotor").append(helicopteroRotor).append(":forca").append(helicopteroForca).append(":borda").append(helicopteroBorda).append(":voo").append(helicopteroVoo == 0 ? "mira" : helicopteroVoo == 1 ? "colado" : "proprio").append(":perfil").append((char) ('A' + helicopteroMira)).append(":").append(SMBShadowHeli.texto());
         s.append(";janela=sol").append(solJanela).append(":lua").append(luarJanela).append(":branco").append(janelaBranco).append(":macia").append(janelaMacia)
                 .append(":parada").append(paradaNova ? "nova" : "antiga").append(":").append(dentroInfo);
+        s.append(";").append(SMBShadowProgramas.texto());
         s.append(";").append(SMBShadowMedidor.texto());
         s.append(";medidas=").append(medidas);
         return s.toString();

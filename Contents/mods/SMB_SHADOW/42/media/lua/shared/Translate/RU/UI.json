@@ -211,5 +211,7 @@
   "UI_SMB_SHADOW_Parou_Recusa": "Тени SMB SHADOW остановлены в этой сессии: игра не давала моду рисовать больше 10 секунд подряд. Игра работает как обычно, только без теней мода.",
   "UI_SMB_SHADOW_Parou_Recusa_Passos": "Причиной может быть другой мод, который меняет изображение или камеру. Проверьте без него и снова запустите игру. Если это продолжается, откройте тикет на simbaproduz.com/ticket и отправьте файл console.txt.",
   "UI_SMB_SHADOW_Sem_Modulo": "Тени SMB SHADOW не включились: Java-часть мода не загрузилась. Для SHADOW нужен установленный и включённый ZombieBuddy с одобренным в нём файлом SMB_SHADOW.jar.",
-  "UI_SMB_SHADOW_Sem_Modulo_Passos": "Проверьте ZombieBuddy в списке модов, одобрите SMB_SHADOW.jar, когда он спросит, и снова запустите игру."
+  "UI_SMB_SHADOW_Sem_Modulo_Passos": "Проверьте ZombieBuddy в списке модов, одобрите SMB_SHADOW.jar, когда он спросит, и снова запустите игру.",
+  "UI_SMB_SHADOW_Nao_Pronto": "Тени SMB SHADOW не включились в этой сессии: Java-часть мода загрузилась, но не была готова к работе. Игра работает как обычно, только без теней мода.",
+  "UI_SMB_SHADOW_Nao_Pronto_Passos": "Закройте и снова запустите игру. Если это повторится, откройте тикет на simbaproduz.com/ticket и отправьте файл console.txt."
 }

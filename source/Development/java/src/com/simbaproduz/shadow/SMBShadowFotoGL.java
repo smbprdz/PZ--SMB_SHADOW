@@ -95,7 +95,7 @@ final class SMBShadowFotoGL {
         }
         try {
             copiar(x, y, w, h);
-            var filtro = programas.obter("SMB_SHADOW_Foto", "SMB_SHADOW_Foto");
+            var filtro = programas.obter(SMBShadowProgramas.FOTO, SMBShadowProgramas.FOTO);
             if (vao == 0) {
                 vao = GL30.glGenVertexArrays();
             }
@@ -246,8 +246,11 @@ final class SMBShadowFotoGL {
         }
     }
 
+    void montar() {
+        programas.obter(SMBShadowProgramas.FOTO, SMBShadowProgramas.FOTO);
+    }
+
     void liberar() {
-        programas.liberar();
         if (texturaCurvas != 0) {
             GL11.glDeleteTextures(texturaCurvas);
             texturaCurvas = 0;

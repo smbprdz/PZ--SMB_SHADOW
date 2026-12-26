@@ -211,5 +211,7 @@
   "UI_SMB_SHADOW_Parou_Recusa": "SMB SHADOWs skygger er stoppet i denne session: spillet lod ikke moddet tegne i mere end 10 sekunder i træk. Spillet kører normalt videre, bare uden moddets skygger.",
   "UI_SMB_SHADOW_Parou_Recusa_Passos": "Det kan skyldes et andet mod, der ændrer billedet eller kameraet. Test uden det, og åbn spillet igen. Hvis det fortsætter, så opret en ticket på simbaproduz.com/ticket, og send filen console.txt.",
   "UI_SMB_SHADOW_Sem_Modulo": "SMB SHADOWs skygger blev ikke slået til: moddets Java-del blev ikke indlæst. SHADOW kræver ZombieBuddy installeret og aktivt, med filen SMB_SHADOW.jar godkendt i det.",
-  "UI_SMB_SHADOW_Sem_Modulo_Passos": "Tjek ZombieBuddy i modlisten, godkend SMB_SHADOW.jar, når den spørger, og åbn spillet igen."
+  "UI_SMB_SHADOW_Sem_Modulo_Passos": "Tjek ZombieBuddy i modlisten, godkend SMB_SHADOW.jar, når den spørger, og åbn spillet igen.",
+  "UI_SMB_SHADOW_Nao_Pronto": "SMB SHADOWs skygger blev ikke slået til i denne session: moddets Java-del blev indlæst, men blev ikke klar. Spillet kører normalt videre, bare uden moddets skygger.",
+  "UI_SMB_SHADOW_Nao_Pronto_Passos": "Luk spillet, og åbn det igen. Hvis det sker igen, så opret en ticket på simbaproduz.com/ticket, og send filen console.txt."
 }

@@ -7,6 +7,7 @@ import java.net.URI;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL20;
@@ -28,7 +29,23 @@ final class SMBShadowProgramas {
     static final String LUZES = "SMB_LUZES";
     static final String DENTRO = "SMB_DENTRO";
     static final String LUZES_DENTRO = "SMB_LUZES SMB_DENTRO";
+    static final String FOTO = "SMB_SHADOW_Foto";
     private static final String DIRETORIO_SHADE = "com/simbaproduz/shadow/shaders/";
+    private static volatile boolean montando;
+    private static volatile long quadrosNoPedido = Long.MIN_VALUE;
+    private static volatile long nascidos;
+    private static volatile long nascidosNoJogo;
+    private static volatile double maiorMs;
+    private static volatile double somaMs;
+    private static volatile String ultimoNoJogo = "";
+    private static volatile String carga = "nao_pedida";
+    private static volatile long pedidoNs;
+    private static volatile double relogioMs;
+    private static volatile double esperaMs;
+    private static final StringBuilder cargaLista = new StringBuilder();
+    private static int cargaNovos;
+    private static int cargaFalhas;
+    private static double cargaMs;
 
     private final Map<String, Programa> programas = new HashMap<>();
 
@@ -57,6 +74,9 @@ final class SMBShadowProgramas {
     Programa obter(String vert, String frag, String definicao) {
         if ((RESOLVER.equals(frag) || GROSSO1.equals(frag)) && SMBShadowEstado.semGatherTeste()) {
             definicao = (definicao + " SMB_SEM_GATHER").trim();
+        }
+        if (!SMBShadowEstado.salFrio().isEmpty()) {
+            definicao = (definicao + " " + SMBShadowEstado.salFrio()).trim();
         }
         String chave = vert + "|" + frag + "|" + definicao;
         Programa p = programas.get(chave);
@@ -99,6 +119,79 @@ final class SMBShadowProgramas {
         programas.clear();
     }
 
+    static void pedirCarga() {
+        quadrosNoPedido = SMBShadowEncaixe.quadrosDoMundo();
+        pedidoNs = System.nanoTime();
+        carga = "pedida";
+    }
+
+    static boolean cargaPendente() {
+        return "pedida".equals(carga);
+    }
+
+    static void abrirPasso(boolean primeiro) {
+        if (primeiro) {
+            cargaLista.setLength(0);
+            cargaNovos = 0;
+            cargaFalhas = 0;
+            cargaMs = 0.0;
+        }
+        montando = true;
+    }
+
+    static void falhaNaCarga(Throwable erro) {
+        cargaFalhas++;
+        System.out.println("[SMB SHADOW] programa da carga recusado, fica para o primeiro uso: " + erro.getMessage());
+    }
+
+    static void fecharPasso(boolean ultimo) {
+        montando = false;
+        if (ultimo) {
+            relogioMs = (System.nanoTime() - pedidoNs) / 1.0e6;
+            carga = String.format(Locale.ROOT, "feita:%d:%.1f:%d", cargaNovos, cargaMs, cargaFalhas);
+            System.out.println(String.format(Locale.ROOT, "[SMB SHADOW] programas montados na carga: %d novos em %.1f ms, %d recusados",
+                    cargaNovos, cargaMs, cargaFalhas));
+            if (cargaLista.length() > 0) {
+                System.out.println("[SMB SHADOW] programas da carga, um a um: " + cargaLista);
+            }
+        }
+    }
+
+    static void entradaNoMundo(double ms, boolean multiplayer) {
+        esperaMs = ms;
+        System.out.println(String.format(Locale.ROOT, "[SMB SHADOW] programas na entrada do mundo: carga %s, %d nasceram na carga, %.1f ms de compilacao em %.1f ms de relogio, entrada esperou %.1f ms (limite %s), %d nasceram no jogo%s",
+                carga, cargaNovos, cargaMs, relogioMs, ms, multiplayer ? "20 s multiplayer" : "30 s solo", nascidosNoJogo, SMBShadowEstado.salFrio().isEmpty() ? "" : ", sal de teste " + SMBShadowEstado.salFrio()));
+    }
+
+    private static void contar(String nome, double ms) {
+        boolean noJogo = !montando || SMBShadowEncaixe.quadrosDoMundo() != quadrosNoPedido;
+        nascidos++;
+        somaMs += ms;
+        maiorMs = Math.max(maiorMs, ms);
+        if (montando) {
+            cargaLista.append(String.format(Locale.ROOT, "%s%s %.1f ms", cargaLista.length() == 0 ? "" : "; ", nome, ms));
+            cargaNovos++;
+            cargaMs += ms;
+        }
+        if (noJogo) {
+            nascidosNoJogo++;
+            ultimoNoJogo = String.format(Locale.ROOT, "%s:%.1f", nome.replace(' ', '+'), ms);
+            System.out.println(String.format(Locale.ROOT, "[SMB SHADOW] programa nasceu no jogo: %s em %.1f ms", nome, ms));
+        }
+    }
+
+    private static volatile String resolverUsado = "nenhum";
+
+    static void resolverUsado(String qual) {
+        resolverUsado = qual;
+    }
+
+    static String texto() {
+        return String.format(Locale.ROOT, "programas_nascidos=%d;programas_nascidos_no_jogo=%d;programas_maior_ms=%.1f;programas_soma_ms=%.1f;programas_carga=%s;programas_relogio_ms=%.1f;programas_espera_ms=%.1f;programas_ultimo_no_jogo=%s;programas_sal=%s;programas_resolver=%s",
+                nascidos, nascidosNoJogo, maiorMs, somaMs, carga, relogioMs, esperaMs, ultimoNoJogo, SMBShadowEstado.salFrio().isEmpty() ? "nao" : SMBShadowEstado.salFrio(),
+                resolverUsado);
+    }
+
     private static String caminhoGather = "";
 
     private static void avisarGather(String definicao) {
@@ -112,6 +205,7 @@ final class SMBShadowProgramas {
     }
 
     private Programa compilar(String vert, String frag, String definicao) {
+        long inicio = System.nanoTime();
         if (RESOLVER.equals(frag)) {
             avisarGather(definicao);
         }
@@ -130,6 +224,8 @@ final class SMBShadowProgramas {
             GL20.glDeleteProgram(programa);
             throw new IllegalStateException("shader_link_" + vert + "_" + frag + ":" + limpar(log));
         }
+        String nome = vert.equals(frag) || TELA.equals(vert) ? frag : vert + "+" + frag;
+        contar(definicao.isEmpty() ? nome : nome + " " + definicao, (System.nanoTime() - inicio) / 1.0e6);
         return new Programa(programa);
     }
 

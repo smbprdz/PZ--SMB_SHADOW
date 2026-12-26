@@ -211,5 +211,7 @@
   "UI_SMB_SHADOW_Parou_Recusa": "Cienie SMB SHADOW zatrzymały się w tej sesji: gra nie pozwoliła modowi rysować przez ponad 10 sekund z rzędu. Gra działa normalnie, tylko bez cieni moda.",
   "UI_SMB_SHADOW_Parou_Recusa_Passos": "Może to wynikać z innego moda, który zmienia obraz lub kamerę. Przetestuj bez niego i uruchom grę ponownie. Jeśli to się powtarza, otwórz zgłoszenie na simbaproduz.com/ticket i wyślij plik console.txt.",
   "UI_SMB_SHADOW_Sem_Modulo": "Cienie SMB SHADOW się nie włączyły: część Java moda nie została wczytana. SHADOW potrzebuje zainstalowanego i aktywnego ZombieBuddy z zatwierdzonym plikiem SMB_SHADOW.jar.",
-  "UI_SMB_SHADOW_Sem_Modulo_Passos": "Sprawdź ZombieBuddy na liście modów, zatwierdź SMB_SHADOW.jar, gdy o to zapyta, i uruchom grę ponownie."
+  "UI_SMB_SHADOW_Sem_Modulo_Passos": "Sprawdź ZombieBuddy na liście modów, zatwierdź SMB_SHADOW.jar, gdy o to zapyta, i uruchom grę ponownie.",
+  "UI_SMB_SHADOW_Nao_Pronto": "Cienie SMB SHADOW nie włączyły się w tej sesji: część Java moda została wczytana, ale nie była gotowa. Gra działa normalnie, tylko bez cieni moda.",
+  "UI_SMB_SHADOW_Nao_Pronto_Passos": "Zamknij i uruchom grę jeszcze raz. Jeśli to się powtórzy, otwórz zgłoszenie na simbaproduz.com/ticket i wyślij plik console.txt."
 }

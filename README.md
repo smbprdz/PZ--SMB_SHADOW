@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version" src="https://img.shields.io/badge/version-0.4.4-ff1b8d">
+  <img alt="Version" src="https://img.shields.io/badge/version-0.4.5-ff1b8d">
   <img alt="Game" src="https://img.shields.io/badge/Project%20Zomboid-42.22.2%20%7C%2042.23-3a3a3a">
   <img alt="Requires" src="https://img.shields.io/badge/requires-ZombieBuddy%202.3.4%2B-6a5acd">
   <img alt="License" src="https://img.shields.io/badge/license-GPL--3.0-2fb4ff">
@@ -68,7 +68,8 @@ SMB SHADOW uses only what ZombieBuddy offers to every Java mod:
   | `zombie.iso.PlayerCamera` | `center` |
 
 - **`@LuaMethod`**: functions named `smbShadow...` that the mod's Lua files call for settings, the photography panel
-  and status.
+  and status. If the game already built its Lua when the jar arrives (the mod is on only in your save, or you join a
+  server without having it on in your own list), the mod hands those functions over right then (`LuaNaHora`).
 
 What it touches outside the game's memory:
 
@@ -86,6 +87,9 @@ instead of failing silently.
 
 ## Known limits
 
+- The shadows are prepared on the loading screen. The first load after an update takes longer, about 30 seconds in my
+  tests, and the screen can look frozen for a while. Let it finish.
+- In front of some houses you can still see a loose strip of shadow.
 - Loose items on the ground cast no shadows. Shadows fade very close to a light.
 - In split screen, shadows from lamps and other lights appear only for the first player.
 - Fast-forwarding time can make the sun's shadows move in small jumps.
@@ -99,7 +103,7 @@ The jar in `Contents/` can be rebuilt from `source/` and comes out **byte-for-by
 
 | File | SHA-256 | Built by |
 |---|---|---|
-| `Contents/mods/SMB_SHADOW/42/media/java/SMB_SHADOW.jar` | `28621F26C10E37275763114AD88AF0ECFDCF0B4962575A81142B69D8D807AFB4` | `source/Tools/Build-SMBShadow.ps1` |
+| `Contents/mods/SMB_SHADOW/42/media/java/SMB_SHADOW.jar` | `7C82CEC92397FB09952F75BDCBF7854804C4F386D8B234839403647378B18FC6` | `source/Tools/Build-SMBShadow.ps1` |
 
 **What you need**
 

@@ -56,7 +56,7 @@ uniform vec4 uDentro;
 uniform float uCeuJogo;
 uniform float uAberturaDentro;
 uniform sampler2D uDentroMascara;
-#define ALFA_FORA 0.0
+#define ALFA_FORA (uDentro.w > 0.0 ? 0.0 : 1.0)
 #else
 #define ALFA_FORA 1.0
 #endif
@@ -184,6 +184,14 @@ int mascaraEm(vec3 p)
     return int(texelFetch(uMascara, ivec2(int(ix), int(iy + nivel * m)), 0).r * 255.0 + 0.5);
 }
 
+// Debaixo de teto o proprio quadrado conta como sombra dali para cima; a ceu aberto a exclusao vale inteira.
+float gTopo = 1.0e9;
+
+vec4 outroOuAcima(vec4 ids, float proprio, vec4 altura)
+{
+    return max(vec4(greaterThan(abs(ids - vec4(proprio)), vec4(0.5))), vec4(greaterThan(altura, vec4(gTopo)))) * vec4(lessThan(ids, vec4(65534.5)));
+}
+
 vec4 refsPlano(vec2 uv, float ref, vec3 plano)
 {
     return min(vec4(ref + dot(floor(uv * uTamMapa - 0.5), plano.xy)) + vec4(plano.y, plano.x + plano.y, plano.x, 0.0), vec4(plano.z));
@@ -198,7 +206,7 @@ vec3 toque(vec2 uv, vec4 refs, float zq, float proprio)
     vec4 bloq = vec4(greaterThan(refs, d));
     if (proprio > 0.5) {
         vec4 ids = SMB_JUNTAR(uIdMapa, uv) * 65535.0;
-        bloq *= vec4(greaterThan(abs(ids - vec4(proprio)), vec4(0.5))) * vec4(lessThan(ids, vec4(65534.5)));
+        bloq *= outroOuAcima(ids, proprio, vec4(uMapaZ.x) - d / uMapaZ.y);
     }
     vec4 dist = max(vec4(0.0), vec4(uMapaZ.x) - d / uMapaZ.y - vec4(zq)) * uComprimento;
     vec4 forca = uPonta.x > 0.0 ? 1.0 - uPonta.x * smoothstep(vec4(uPonta.y), vec4(uPonta.z), dist) : vec4(1.0);
@@ -301,7 +309,7 @@ vec3 toqueVelho(vec2 uv, vec4 refs, float zq, float proprio)
     vec4 bloq = vec4(greaterThan(refs, d));
     if (proprio > 0.5) {
         vec4 ids = SMB_JUNTAR(uIdMapaV, uv) * 65535.0;
-        bloq *= vec4(greaterThan(abs(ids - vec4(proprio)), vec4(0.5))) * vec4(lessThan(ids, vec4(65534.5)));
+        bloq *= outroOuAcima(ids, proprio, vec4(uMapaZV.x) - d / uMapaZV.y);
     }
     vec4 dist = max(vec4(0.0), vec4(uMapaZV.x) - d / uMapaZV.y - vec4(zq)) * length(uSombraV);
     vec4 forca = uPonta.x > 0.0 ? 1.0 - uPonta.x * smoothstep(vec4(uPonta.y), vec4(uPonta.z), dist) : vec4(1.0);
@@ -320,7 +328,7 @@ vec3 toqueDuplo(vec2 uv, vec4 refs, float zq, float proprio, out vec3 corpo)
     vec4 bloq = vec4(greaterThan(refs, d));
     vec4 ids = SMB_JUNTAR(uIdMapa, uv) * 65535.0;
     if (proprio > 0.5) {
-        bloq *= vec4(greaterThan(abs(ids - vec4(proprio)), vec4(0.5))) * vec4(lessThan(ids, vec4(65534.5)));
+        bloq *= outroOuAcima(ids, proprio, vec4(uMapaZ.x) - d / uMapaZ.y);
     }
     vec4 bloqC = bloq * vec4(greaterThan(ids, vec4(16384.5))) * vec4(lessThan(ids, vec4(65534.5)));
     vec4 dist = max(vec4(0.0), vec4(uMapaZ.x) - d / uMapaZ.y - vec4(zq)) * uComprimento;
@@ -823,23 +831,25 @@ const vec2 DISCO[4] = vec2[](vec2(0.82, 0.30), vec2(-0.30, 0.82), vec2(-0.82, -0
 const vec2 VOGEL[8] = vec2[](vec2(0.250, 0.000), vec2(-0.319, 0.293), vec2(0.044, -0.555), vec2(0.420, 0.475), vec2(-0.712, -0.096), vec2(0.628, -0.468), vec2(-0.163, 0.854), vec2(-0.471, -0.811));
 const vec3 TINTA = vec3(1.0, 0.93, 0.80);
 
-bool lerQuadrado(ivec2 qa, int nivel, out vec3 luz, out bool ext, out vec4 cods, out int cont)
+bool lerQuadrado(ivec2 qa, int nivel, out vec3 luz, out bool ext, out vec4 cods, out int cont, out int paredes)
 {
     ivec2 tc = ivec2(qa.x & 255, (qa.y & 255) + 256 * (nivel & 7));
     vec4 a = texelFetch(uQuadLuz, tc, 0);
     int f = int(a.a * 255.0 + 0.5);
+    int e = (f & 15) - 1;
     luz = a.rgb;
-    ext = ((f >> 3) & 1) == 1;
-    cont = (f & 7) - 1;
+    ext = (e >> 1) == 0;
+    paredes = max((e >> 1) - 1, 0);
     cods = floor(texelFetch(uQuadCod, tc, 0) * 255.0 + 0.5);
-    return (f & 7) != 0 && ((f >> 4) & 3) == ((qa.x >> 8) & 3) && ((f >> 6) & 3) == ((qa.y >> 8) & 3);
+    cont = (e & 1) == 1 ? 6 : int(dot(vec4(greaterThan(cods, vec4(0.5))), vec4(1.0)) + 0.5);
+    return e >= 0 && ((f >> 4) & 3) == ((qa.x >> 8) & 3) && ((f >> 6) & 3) == ((qa.y >> 8) & 3);
 }
 
 vec3 luzCanto(ivec2 qa, int nivel, vec3 reserva)
 {
     vec4 a = texelFetch(uQuadLuz, ivec2(qa.x & 255, (qa.y & 255) + 256 * (nivel & 7)), 0);
     int f = int(a.a * 255.0 + 0.5);
-    bool ok = (f & 7) != 0 && ((f >> 4) & 3) == ((qa.x >> 8) & 3) && ((f >> 6) & 3) == ((qa.y >> 8) & 3);
+    bool ok = (f & 15) != 0 && ((f >> 4) & 3) == ((qa.x >> 8) & 3) && ((f >> 6) & 3) == ((qa.y >> 8) & 3);
     return ok ? a.rgb : reserva;
 }
 
@@ -939,6 +949,38 @@ float oclusaoLuz(int i, vec3 pm, int classe, float pisoM)
     return amostraLuz(uLuzMat[i] * vec4(q, 1.0), i, classe == 3 ? uLuzCorposCamada : 0);
 }
 
+const float LARGURA_BORDA = 0.5;
+
+vec4 codsVizinho(ivec2 qa, int nivel, out bool todas, out bvec2 muro)
+{
+    vec3 luz;
+    bool ext;
+    vec4 cods;
+    int cont;
+    int paredes;
+    bool valido = lerQuadrado(qa, nivel, luz, ext, cods, cont, paredes);
+    todas = !valido || ext;
+    muro = bvec2(valido && (paredes & 1) != 0, valido && (paredes & 2) != 0);
+    return valido ? cods : vec4(0.0);
+}
+
+float listaTem(vec4 cods, ivec2 c2)
+{
+    float achou = dot(vec4(equal(cods, vec4(float(c2.x)))), vec4(1.0));
+    if (c2.y > 0) {
+        achou += dot(vec4(equal(cods, vec4(float(c2.y)))), vec4(1.0));
+    }
+    return achou;
+}
+
+float esmaecerBorda(ivec2 c2, vec4 codsX, vec4 codsY, vec4 codsD, bvec3 todas, vec3 dist)
+{
+    vec3 falta = vec3(todas.x || listaTem(codsX, c2) > 0.5 ? 0.0 : 1.0, todas.y || listaTem(codsY, c2) > 0.5 ? 0.0 : 1.0,
+        todas.z || listaTem(codsD, c2) > 0.5 ? 0.0 : 1.0);
+    vec3 s = mix(vec3(1.0), smoothstep(0.0, LARGURA_BORDA, dist), falta);
+    return min(s.x, min(s.y, s.z));
+}
+
 vec4 fatorLuzes(vec3 p, int classe, float escuroCeu)
 {
     vec3 pm = vec3(p.xy, p.z * ANDAR);
@@ -949,7 +991,8 @@ vec4 fatorLuzes(vec3 p, int classe, float escuroCeu)
     bool extQ;
     vec4 cods;
     int contQ;
-    bool valido = lerQuadrado(qa, nivelQ, luzQ, extQ, cods, contQ);
+    int paredesQ;
+    bool valido = lerQuadrado(qa, nivelQ, luzQ, extQ, cods, contQ, paredesQ);
     vec3 amb = extQ ? uAmbExt : uAmbInt;
     if (!valido) {
         luzQ = uAmbExt;
@@ -999,6 +1042,36 @@ vec4 fatorLuzes(vec3 p, int classe, float escuroCeu)
     }
     float limiar = 0.015 * max(dot(min(total, vec3(1.0)), LUMA), 0.02);
     if (classe != 2) {
+        bool borda = !extQ && max(soma.r, max(soma.g, soma.b)) > 0.0;
+        vec4 codsX = vec4(0.0);
+        vec4 codsY = vec4(0.0);
+        vec4 codsD = vec4(0.0);
+        bvec3 todas = bvec3(true);
+        vec3 dist = vec3(1.0);
+        if (borda) {
+            vec2 f = fract(p.xy);
+            ivec2 lado = ivec2(f.x < 0.5 ? -1 : 1, f.y < 0.5 ? -1 : 1);
+            vec2 d = min(f, 1.0 - f);
+            bool tx;
+            bool ty;
+            bool td;
+            bvec2 mx;
+            bvec2 my;
+            bvec2 md;
+            codsX = codsVizinho(qa + ivec2(lado.x, 0), nivelQ, tx, mx);
+            codsY = codsVizinho(qa + ivec2(0, lado.y), nivelQ, ty, my);
+            codsD = codsVizinho(qa + lado, nivelQ, td, md);
+            // Vizinho atras de parede nao conta: x e y sao a parede do meu lado, xd e yd as do caminho ate a diagonal.
+            bool px = lado.x < 0 ? (paredesQ & 1) != 0 : mx.x;
+            bool py = lado.y < 0 ? (paredesQ & 2) != 0 : my.y;
+            bool pxd = lado.y < 0 ? mx.y : md.y;
+            bool pyd = lado.x < 0 ? my.x : md.x;
+            // Na propria face da parede (x ou y no comeco do quadrado) o que esta atras dela tambem nao conta.
+            bool fw = classe == 3 && f.x < 0.09 && (px || pyd);
+            bool fn = classe == 3 && f.y < 0.09 && (py || pxd);
+            todas = bvec3(tx || px || fw, ty || py || fn, td || fw || fn || ((px || pxd) && (py || pyd)));
+            dist = vec3(d, length(d));
+        }
         for (int i = 0; i < 8; i++) {
             if (i >= uNLuzes) {
                 break;
@@ -1007,7 +1080,11 @@ vec4 fatorLuzes(vec3 p, int classe, float escuroCeu)
             if (dot(w, LUMA) * parte * uLuzForca * uLuzDir[i].w < limiar) {
                 continue;
             }
-            float o = oclusaoLuz(i, pm, classe, pisoM);
+            float esm = borda ? esmaecerBorda(uLuzCod[i], codsX, codsY, codsD, todas, dist) : 1.0;
+            if (esm <= 0.0) {
+                continue;
+            }
+            float o = oclusaoLuz(i, pm, classe, pisoM) * esm;
             tira += o * w * uLuzDir[i].w;
             if (i < 3) {
                 depura[i] = o * uLuzDir[i].w;
@@ -1146,6 +1223,9 @@ void main()
         classe = 0;
         int bitsChao = mascaraEm(vec3(p.xy, nivel));
         ext = float(bitsChao & 1);
+        if ((bitsChao & 64) != 0) {
+            gTopo = nivel + 0.98;
+        }
 #ifdef SMB_DEPURACAO
         if (uModo == 4) {
 #ifdef SMB_DENTRO
@@ -1190,6 +1270,9 @@ void main()
         float piso = floor(p.z + 0.02);
         int bits = mascaraEm(vec3(p.xy, piso));
         ext = float(bits & 1);
+        if ((bits & 64) != 0) {
+            gTopo = piso + 0.98;
+        }
         float altura = p.z - piso;
         float dW = abs(fract(p.x) - 0.045);
         float dN = abs(fract(p.y) - 0.06);

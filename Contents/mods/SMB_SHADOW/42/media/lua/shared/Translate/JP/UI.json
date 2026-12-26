@@ -211,5 +211,7 @@
   "UI_SMB_SHADOW_Parou_Recusa": "このセッションでは SMB SHADOW の影が止まりました。ゲームが10秒以上続けて MOD に描画させませんでした。ゲームは通常どおり動きますが、MOD の影はありません。",
   "UI_SMB_SHADOW_Parou_Recusa_Passos": "画面やカメラを変える別の MOD が原因の可能性があります。それを外して試し、ゲームを起動し直してください。それでも続く場合は、simbaproduz.com/ticket でチケットを作成して console.txt ファイルを送ってください。",
   "UI_SMB_SHADOW_Sem_Modulo": "SMB SHADOW の影がオンになりませんでした。MOD の Java 部分が読み込まれませんでした。SHADOW には、インストールされて有効になった ZombieBuddy と、そこで承認された SMB_SHADOW.jar ファイルが必要です。",
-  "UI_SMB_SHADOW_Sem_Modulo_Passos": "MOD リストで ZombieBuddy を確認し、確認が出たら SMB_SHADOW.jar を承認して、ゲームを起動し直してください。"
+  "UI_SMB_SHADOW_Sem_Modulo_Passos": "MOD リストで ZombieBuddy を確認し、確認が出たら SMB_SHADOW.jar を承認して、ゲームを起動し直してください。",
+  "UI_SMB_SHADOW_Nao_Pronto": "このセッションでは SMB SHADOW の影がオンになりませんでした。MOD の Java 部分は読み込まれましたが、準備が整いませんでした。ゲームはそのまま普通に動きますが、MODの影は表示されません。",
+  "UI_SMB_SHADOW_Nao_Pronto_Passos": "ゲームを閉じて起動し直してください。再び起きた場合は、simbaproduz.com/ticket でチケットを作成して console.txt ファイルを送ってください。"
 }

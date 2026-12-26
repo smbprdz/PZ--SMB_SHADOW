@@ -110,9 +110,16 @@ final class SMBShadowAlvo {
     static boolean copiaCrua() {
         if (copiaCrua == 0) {
             org.lwjgl.opengl.GLCapabilities c = org.lwjgl.opengl.GL.getCapabilities();
-            copiaCrua = c.OpenGL43 || c.GL_ARB_copy_image ? 1 : 2;
+            String fabricante = GL11.glGetString(GL11.GL_VENDOR);
+            copiaCrua = (c.OpenGL43 || c.GL_ARB_copy_image) && copiaDiretaSegura(fabricante) ? 1 : 2;
+            System.out.println("[SMB SHADOW] copia de imagem: " + (copiaCrua == 1 ? "direta" : "blit") + " (fabricante " + fabricante + ")");
         }
         return copiaCrua == 1;
+    }
+
+    static boolean copiaDiretaSegura(String fabricante) {
+        String f = fabricante == null ? "" : fabricante.toLowerCase(java.util.Locale.ROOT);
+        return f.contains("nvidia") || f.contains("ati technologies") || f.contains("advanced micro devices") || f.equals("amd") || f.equals("x.org");
     }
 
     private static int copiaCrua;

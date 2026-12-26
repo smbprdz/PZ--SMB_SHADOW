@@ -8,6 +8,7 @@ layout (location = 4) in vec2 iCorD;
 layout (location = 5) in vec4 iProf;
 layout (location = 6) in vec2 iProfD;
 layout (location = 7) in vec3 iIdAjustePoste;
+layout (location = 8) in vec4 iHaste;
 
 flat out float vId;
 
@@ -50,13 +51,13 @@ void main()
         gl_Position = c;
         return;
     }
+    float altura = z - qz;
     if (iIdAjustePoste.z > 0.0) {
-        float altura = z - qz;
         p.z -= iIdAjustePoste.z * (1.0 - smoothstep(0.055, 0.205, altura));
-        // O atlas separa a haste vertical da cabeca do poste duplo em profundidade.
-        if (altura < 0.625) {
-            p.z += 0.368 * clamp((altura - 0.24) / 0.37, 0.0, 1.0);
-        }
+    }
+    // O atlas separa a haste do braco em profundidade: a haste sobe ate encostar (ganho, inicio, faixa, limite por variante).
+    if (iHaste.x > 0.0 && altura < iHaste.w) {
+        p.z += iHaste.x * clamp((altura - iHaste.y) / iHaste.z, 0.0, 1.0);
     }
     float u = (p.x - p.y) + p.z * (uSombra.x - uSombra.y);
     float v = (p.x + p.y) + p.z * (uSombra.x + uSombra.y);

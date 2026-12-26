@@ -309,6 +309,10 @@ final class SMBShadowFoto {
     private SMBShadowFoto() {
     }
 
+    static void montar() {
+        GL.montar();
+    }
+
     private static Cor corNeutra() {
         float[] valores = new float[AJUSTES.length];
         for (Ajuste ajuste : AJUSTES) {

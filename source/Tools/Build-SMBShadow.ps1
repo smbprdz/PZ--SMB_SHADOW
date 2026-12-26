@@ -3,7 +3,7 @@ param(
     [Parameter(Mandatory = $true)][string]$ZombieBuddyJar,
     [Parameter(Mandatory = $true)][string]$JdkRoot,
     [string]$OutputRoot = '',
-    [string]$Version = '0.4.3'
+    [string]$Version = '0.4.5'
 )
 
 Set-StrictMode -Version Latest

@@ -211,5 +211,7 @@
   "UI_SMB_SHADOW_Parou_Recusa": "Las sombras de SMB SHADOW se detuvieron en esta sesión: el juego no dejó que el mod dibujara durante más de 10 segundos seguidos. El juego sigue funcionando con normalidad, solo que sin las sombras del mod.",
   "UI_SMB_SHADOW_Parou_Recusa_Passos": "Esto puede venir de otro mod que cambia la imagen o la cámara. Prueba sin él y vuelve a abrir el juego. Si sigue pasando, abre un ticket en simbaproduz.com/ticket y envía el archivo console.txt.",
   "UI_SMB_SHADOW_Sem_Modulo": "Las sombras de SMB SHADOW no se activaron: la parte Java del mod no se cargó. SHADOW necesita ZombieBuddy instalado y activo, con el archivo SMB_SHADOW.jar aprobado en él.",
-  "UI_SMB_SHADOW_Sem_Modulo_Passos": "Revisa ZombieBuddy en la lista de mods, aprueba SMB_SHADOW.jar cuando te lo pida y vuelve a abrir el juego."
+  "UI_SMB_SHADOW_Sem_Modulo_Passos": "Revisa ZombieBuddy en la lista de mods, aprueba SMB_SHADOW.jar cuando te lo pida y vuelve a abrir el juego.",
+  "UI_SMB_SHADOW_Nao_Pronto": "Las sombras de SMB SHADOW no se activaron en esta sesión: la parte Java del mod se cargó, pero no quedó lista. El juego sigue funcionando con normalidad, solo que sin las sombras del mod.",
+  "UI_SMB_SHADOW_Nao_Pronto_Passos": "Cierra y abre el juego. Si vuelve a pasar, abre un ticket en simbaproduz.com/ticket y envía el archivo console.txt."
 }

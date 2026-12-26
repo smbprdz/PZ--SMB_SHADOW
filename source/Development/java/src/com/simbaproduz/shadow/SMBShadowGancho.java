@@ -158,7 +158,9 @@ public final class SMBShadowGancho {
                 fadeLuz = (1.0f - SMBShadowEstado.MANCHA_VEICULO_CONTATO) * SMBShadowLuzes.coberturaMancha(ox, oy, oz, v.vehicleId);
             }
         }
-        return a * (1.0f - Math.max(fade, fadeLuz));
+        IsoGridSquare sq = m.getCurrentSquare();
+        float fadeCeu = sq == null || sq.isOutside() ? fade : 0.0f;
+        return a * (1.0f - Math.max(fadeCeu, fadeLuz));
     }
 
     public static void smbAntesDaAgua(int jogador) {

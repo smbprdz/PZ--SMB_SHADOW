@@ -211,5 +211,7 @@
   "UI_SMB_SHADOW_Parou_Recusa": "SMB SHADOW gölgeleri bu oturum için durdu: oyun, modun 10 saniyeden uzun süre art arda çizim yapmasına izin vermedi. Oyun normal şekilde devam ediyor, sadece modun gölgeleri olmadan.",
   "UI_SMB_SHADOW_Parou_Recusa_Passos": "Bu, görüntüyü veya kamerayı değiştiren başka bir moddan kaynaklanabilir. Onsuz deneyin ve oyunu tekrar açın. Devam ederse simbaproduz.com/ticket adresinde bir talep açın ve console.txt dosyasını gönderin.",
   "UI_SMB_SHADOW_Sem_Modulo": "SMB SHADOW gölgeleri açılmadı: modun Java kısmı yüklenmedi. SHADOW, kurulu ve etkin bir ZombieBuddy ile onun içinde onaylanmış SMB_SHADOW.jar dosyasına ihtiyaç duyar.",
-  "UI_SMB_SHADOW_Sem_Modulo_Passos": "Mod listesinde ZombieBuddy'yi kontrol edin, sorduğunda SMB_SHADOW.jar dosyasını onaylayın ve oyunu tekrar açın."
+  "UI_SMB_SHADOW_Sem_Modulo_Passos": "Mod listesinde ZombieBuddy'yi kontrol edin, sorduğunda SMB_SHADOW.jar dosyasını onaylayın ve oyunu tekrar açın.",
+  "UI_SMB_SHADOW_Nao_Pronto": "SMB SHADOW gölgeleri bu oturumda açılmadı: modun Java kısmı yüklendi ancak hazır olmadı. Oyun normal şekilde devam ediyor, yalnızca modun gölgeleri olmadan.",
+  "UI_SMB_SHADOW_Nao_Pronto_Passos": "Oyunu kapatıp tekrar açın. Tekrar olursa simbaproduz.com/ticket adresinde bir talep açın ve console.txt dosyasını gönderin."
 }

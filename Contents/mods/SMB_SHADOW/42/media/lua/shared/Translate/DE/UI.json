@@ -211,5 +211,7 @@
   "UI_SMB_SHADOW_Parou_Recusa": "Die Schatten von SMB SHADOW wurden für diese Sitzung beendet: Das Spiel hat den Mod mehr als 10 Sekunden am Stück nicht zeichnen lassen. Das Spiel läuft normal weiter, nur ohne die Schatten des Mods.",
   "UI_SMB_SHADOW_Parou_Recusa_Passos": "Das kann von einem anderen Mod kommen, der das Bild oder die Kamera verändert. Teste ohne ihn und starte das Spiel neu. Wenn es weiter passiert, eröffne ein Ticket auf simbaproduz.com/ticket und schicke die Datei console.txt.",
   "UI_SMB_SHADOW_Sem_Modulo": "Die Schatten von SMB SHADOW wurden nicht eingeschaltet: Der Java-Teil des Mods wurde nicht geladen. SHADOW braucht ZombieBuddy, installiert und aktiv, mit der freigegebenen Datei SMB_SHADOW.jar.",
-  "UI_SMB_SHADOW_Sem_Modulo_Passos": "Prüfe ZombieBuddy in der Modliste, gib SMB_SHADOW.jar frei, wenn es danach fragt, und starte das Spiel neu."
+  "UI_SMB_SHADOW_Sem_Modulo_Passos": "Prüfe ZombieBuddy in der Modliste, gib SMB_SHADOW.jar frei, wenn es danach fragt, und starte das Spiel neu.",
+  "UI_SMB_SHADOW_Nao_Pronto": "Die Schatten von SMB SHADOW wurden für diese Sitzung nicht eingeschaltet: Der Java-Teil des Mods wurde geladen, war aber nicht bereit. Das Spiel läuft normal weiter, nur ohne die Schatten des Mods.",
+  "UI_SMB_SHADOW_Nao_Pronto_Passos": "Schließe das Spiel und starte es neu. Wenn es wieder passiert, eröffne ein Ticket auf simbaproduz.com/ticket und schicke die Datei console.txt."
 }

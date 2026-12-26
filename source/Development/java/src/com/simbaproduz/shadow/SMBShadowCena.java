@@ -40,7 +40,7 @@ final class SMBShadowCena {
     static final int CAPIM = 2;
     static final int HORTA = 3;
 
-    record Nivel(int wx, int wy, int z, long exterior, long existe, long comodo, int[] aberturas, Projetor[] projetores, Arvore[] arvores) {
+    record Nivel(int wx, int wy, int z, long exterior, long existe, long comodo, long coberto, int[] aberturas, Projetor[] projetores, Arvore[] arvores) {
     }
 
     static final float SEM_CORTE = 1.0e9f;

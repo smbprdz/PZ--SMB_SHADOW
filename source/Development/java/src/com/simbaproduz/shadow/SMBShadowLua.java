@@ -12,6 +12,26 @@ public final class SMBShadowLua {
         return SMBShadowEstado.falhaParaAvisar();
     }
 
+    @LuaMethod(name = "smbShadowParadaRearmar", global = true)
+    public void smbShadowParadaRearmar() {
+        SMBShadowEstado.rearmarAviso();
+    }
+
+    @LuaMethod(name = "smbShadowMontarProgramas", global = true)
+    public boolean smbShadowMontarProgramas() {
+        return SMBShadowEntrada.pronta() && SMBShadowGL.pedirMontagem();
+    }
+
+    @LuaMethod(name = "smbShadowProgramasPendentes", global = true)
+    public boolean smbShadowProgramasPendentes() {
+        return SMBShadowProgramas.cargaPendente();
+    }
+
+    @LuaMethod(name = "smbShadowEsperarProgramas", global = true)
+    public boolean smbShadowEsperarProgramas(boolean multiplayer) {
+        return SMBShadowGL.esperarMontagem(multiplayer);
+    }
+
     @LuaMethod(name = "smbShadowFotoVersao", global = true)
     public int smbShadowFotoVersao() {
         return 1;
@@ -175,6 +195,8 @@ public final class SMBShadowLua {
                 case "solliso" -> SMBShadowEstado.solLiso(Boolean.parseBoolean(valor));
                 case "mistura" -> SMBShadowEstado.misturaTempo(Boolean.parseBoolean(valor));
                 case "testegather" -> SMBShadowEstado.semGatherTeste(Boolean.parseBoolean(valor));
+                case "testefrio" -> SMBShadowEstado.testeFrio(Boolean.parseBoolean(valor));
+                case "testevariantes" -> SMBShadowEstado.variantesTeste(Boolean.parseBoolean(valor));
                 case "testerecusa" -> SMBShadowEstado.recusaTeste(Boolean.parseBoolean(valor));
                 case "testeshader" -> SMBShadowEstado.shaderTeste(Boolean.parseBoolean(valor));
                 case "zerarfalha" -> SMBShadowEstado.zerarFalha();

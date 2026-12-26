@@ -211,5 +211,7 @@
   "UI_SMB_SHADOW_Parou_Recusa": "SMB SHADOW -modin varjot pysähtyivät tämän istunnon ajaksi: peli ei antanut modin piirtää yli 10 sekuntiin putkeen. Peli jatkuu normaalisti, mutta ilman modin varjoja.",
   "UI_SMB_SHADOW_Parou_Recusa_Passos": "Tämä voi johtua toisesta modista, joka muuttaa kuvaa tai kameraa. Kokeile ilman sitä ja käynnistä peli uudelleen. Jos ongelma jatkuu, avaa tiketti osoitteessa simbaproduz.com/ticket ja lähetä console.txt-tiedosto.",
   "UI_SMB_SHADOW_Sem_Modulo": "SMB SHADOW -modin varjot eivät käynnistyneet: modin Java-osa ei latautunut. SHADOW tarvitsee asennetun ja käytössä olevan ZombieBuddyn, jossa SMB_SHADOW.jar-tiedosto on hyväksytty.",
-  "UI_SMB_SHADOW_Sem_Modulo_Passos": "Tarkista ZombieBuddy modilistasta, hyväksy SMB_SHADOW.jar, kun sitä kysytään, ja käynnistä peli uudelleen."
+  "UI_SMB_SHADOW_Sem_Modulo_Passos": "Tarkista ZombieBuddy modilistasta, hyväksy SMB_SHADOW.jar, kun sitä kysytään, ja käynnistä peli uudelleen.",
+  "UI_SMB_SHADOW_Nao_Pronto": "SMB SHADOW -modin varjot eivät käynnistyneet tässä istunnossa: modin Java-osa latautui, mutta ei tullut käyttövalmiiksi. Peli jatkuu normaalisti, mutta ilman modin varjoja.",
+  "UI_SMB_SHADOW_Nao_Pronto_Passos": "Sulje peli ja käynnistä se uudestaan. Jos sama toistuu, avaa tiketti osoitteessa simbaproduz.com/ticket ja lähetä console.txt-tiedosto."
 }

@@ -55,6 +55,10 @@ public final class SMBShadowLuzes {
     private static volatile boolean armado;
     static final int[] dadosA = new int[CELULAS];
     static final int[] dadosB = new int[CELULAS];
+    static final int PAREDE_OESTE = 1;
+    static final int PAREDE_NORTE = 2;
+    static final int BITS_CELULA = 19;
+    private static final byte[] paredesCel = new byte[CELULAS];
     private static final int PUB = 15;
     private static final float PASSO_MANCHA = 0.3f;
     private static final int CORPOS_PUB = 64;
@@ -179,7 +183,21 @@ public final class SMBShadowLuzes {
             }
             k++;
         }
+        paredesCel[((z & 7) << 16) | ((y & 255) << 8) | (x & 255)] = (byte) paredes(sq);
         gravarCelula(x, y, z, vertice, ext, k, outras, id0, id1, id2, id3, visivel);
+    }
+
+    static int paredes(IsoGridSquare sq) {
+        boolean quina = sq.has(IsoFlagType.WallSE);
+        boolean aberta = sq.has(IsoFlagType.open);
+        int lados = 0;
+        if ((!quina && sq.has(IsoFlagType.cutW) && !sq.has(IsoFlagType.DoorWallW)) || (!aberta && sq.has(IsoFlagType.doorW))) {
+            lados |= PAREDE_OESTE;
+        }
+        if ((!quina && sq.has(IsoFlagType.cutN) && !sq.has(IsoFlagType.DoorWallN)) || (!aberta && sq.has(IsoFlagType.doorN))) {
+            lados |= PAREDE_NORTE;
+        }
+        return lados;
     }
 
     static void gravarCelula(int x, int y, int z, int vertice, boolean ext, int k, boolean outras, int id0, int id1, int id2, int id3) {
@@ -224,7 +242,7 @@ public final class SMBShadowLuzes {
                 while (bits != 0L && k < cap) {
                     int idx = (w << 6) | Long.numberOfTrailingZeros(bits);
                     bits &= bits - 1;
-                    reg[k * REG_INTS] = idx;
+                    reg[k * REG_INTS] = idx | (paredesCel[idx] << BITS_CELULA);
                     reg[k * REG_INTS + 1] = dadosA[idx];
                     reg[k * REG_INTS + 2] = dadosB[idx];
                     k++;
